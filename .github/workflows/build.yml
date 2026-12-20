@@ -47,10 +47,10 @@ jobs:
 
           base = open("index.html", encoding="utf-8").read()
 
-          gm_src = "https://" + "gamemonetize.com"
-          y8_src = "https://" + "y8.com"
-          gp_src = "https://" + "gamepix.com"
-          cg_src = "https://" + "crazygames.com"
+          gm_src = "https://api." + "gamemonetize.com"
+          y8_src = "https://cdn." + "y8.com"
+          gp_src = "https://integration." + "gamepix.com"
+          cg_src = "https://sdk." + "crazygames.com"
 
           variants = {
             "1_HelioBastion_Clean.zip": ("", ""),
