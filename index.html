@@ -4,24 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Helio Bastion: Polarity Guard</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23070b14'/><circle cx='50' cy='50' r='34' fill='none' stroke='%23fbbf24' stroke-width='9' stroke-dasharray='53 53'/><circle cx='50' cy='50' r='34' fill='none' stroke='%2322d3ee' stroke-width='9' stroke-dasharray='53 53' stroke-dashoffset='53'/><circle cx='50' cy='50' r='17' fill='%2338bdf8'/></svg>">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23050811'/><circle cx='50' cy='50' r='36' fill='none' stroke='%23fbbf24' stroke-width='9' stroke-dasharray='56 56'/><circle cx='50' cy='50' r='36' fill='none' stroke='%2322d3ee' stroke-width='9' stroke-dasharray='56 56' stroke-dashoffset='56'/><circle cx='50' cy='50' r='18' fill='%2338bdf8'/><circle cx='50' cy='50' r='9' fill='%23ffffff'/></svg>">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
-body{background:#070b14;color:#fff;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:none}
+body{background:#050811;color:#fff;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:none}
 canvas{display:block;width:100vw;height:100vh}
 #ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:16px}
-.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;gap:8px}
-.pill{background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.15);padding:7px 12px;border-radius:99px}
-#barWrap{width:100%;max-width:340px;height:8px;background:rgba(255,255,255,.12);border-radius:99px;margin:10px auto 0;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;gap:6px}
+.pill{background:rgba(15,23,42,.85);border:1px solid rgba(56,189,248,.28);padding:7px 12px;border-radius:99px;box-shadow:0 4px 15px rgba(0,0,0,.4)}
+#comboTag{text-align:center;font-size:18px;font-weight:900;color:#fbbf24;text-shadow:0 0 12px rgba(251,191,36,.8);margin-top:6px;height:22px}
+#barWrap{width:100%;max-width:340px;height:8px;background:rgba(255,255,255,.12);border-radius:99px;margin:8px auto 0;overflow:hidden}
 #barFill{height:100%;width:0%;background:linear-gradient(90deg,#fbbf24,#22d3ee);transition:width .2s}
-#novaBtn{pointer-events:auto;align-self:center;background:linear-gradient(135deg,#f59e0b,#06b6d4);border:none;color:#070b14;font-weight:900;padding:12px 26px;border-radius:99px;font-size:15px;opacity:.35;transform:scale(.95);transition:.2s}
-#novaBtn.ready{opacity:1;transform:scale(1.05);box-shadow:0 0 25px rgba(6,182,212,.7);cursor:pointer}
-#menu{position:fixed;inset:0;background:rgba(7,11,20,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:10}
-.badge{background:rgba(34,211,238,.15);color:#22d3ee;border:1px solid rgba(34,211,238,.4);padding:5px 14px;border-radius:99px;font-size:13px;font-weight:700;margin-bottom:10px}
-h1{font-size:30px;letter-spacing:1px;background:linear-gradient(90deg,#fbbf24,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
-p{color:#94a3b8;max-width:340px;line-height:1.5;margin-bottom:20px;font-size:15px}
-.btn{background:#22d3ee;color:#070b14;border:none;padding:14px 34px;border-radius:99px;font-size:17px;font-weight:800;cursor:pointer;margin:6px;width:240px}
-.btn.alt{background:#fbbf24}
+#novaBtn{pointer-events:auto;align-self:center;background:linear-gradient(135deg,#f59e0b,#06b6d4);border:none;color:#050811;font-weight:900;padding:13px 28px;border-radius:99px;font-size:15px;opacity:.35;transform:scale(.95);transition:.2s}
+#novaBtn.ready{opacity:1;transform:scale(1.06);box-shadow:0 0 28px rgba(34,211,238,.85);cursor:pointer}
+#menu{position:fixed;inset:0;background:radial-gradient(circle at center,rgba(15,23,42,.92),rgba(5,8,17,.97));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:10}
+.badge{background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.45);padding:5px 15px;border-radius:99px;font-size:13px;font-weight:800;margin-bottom:12px}
+h1{font-size:32px;letter-spacing:1.5px;background:linear-gradient(90deg,#fbbf24,#ffffff,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+p{color:#cbd5e1;max-width:340px;line-height:1.55;margin-bottom:22px;font-size:15px}
+.btn{background:linear-gradient(90deg,#22d3ee,#38bdf8);color:#050811;border:none;padding:14px 34px;border-radius:99px;font-size:17px;font-weight:900;cursor:pointer;margin:6px;width:250px;box-shadow:0 0 20px rgba(34,211,238,.4)}
+.btn.alt{background:linear-gradient(90deg,#fbbf24,#f59e0b);box-shadow:0 0 20px rgba(251,191,36,.4)}
 </style>
 <!-- AD_HEAD_TAG -->
 </head>
@@ -35,30 +36,31 @@ p{color:#94a3b8;max-width:340px;line-height:1.5;margin-bottom:20px;font-size:15p
       <div class="pill">SHIELD: <span id="hp">100</span>%</div>
     </div>
     <div id="barWrap"><div id="barFill"></div></div>
+    <div id="comboTag"></div>
   </div>
   <button id="novaBtn" onclick="triggerNova()">SOLAR NOVA (0%)</button>
 </div>
 <div id="menu">
   <div class="badge" id="mBadge">BEST STAGE: 1</div>
   <h1 id="mTitle">HELIO BASTION</h1>
-  <p id="mDesc">Rotate the dual polarity arcs to absorb matching Gold &amp; Cyan energy orbs. Clear each wave to advance!</p>
+  <p id="mDesc">Rotate the dual Gold &amp; Cyan arcs to absorb matching energy spheres, build Combo multipliers, and defeat Boss Cores!</p>
   <button class="btn" id="mainBtn" onclick="startStage(1)">START STAGE 1</button>
   <button class="btn alt" id="bonusBtn" style="display:none" onclick="triggerRewardAd()">REWARD (+50% SHIELD)</button>
 </div>
 <script>
-const GAME_SETTINGS={version:"2.0.0",baseSpeed:1.65,baseSpawnMs:1200,novaGain:20};
+const GAME_SETTINGS={version:"3.0.0",baseSpeed:1.7,baseSpawnMs:1180,novaGain:20};
 const canvas=document.getElementById("c"),ctx=canvas.getContext("2d");
-let W,H,cx,cy,angle=0,score=0,hp=100,charge=0,stage=1,cleared=0,target=10,running=false,orbs=[],parts=[],lastSpawn=0,actx,mode="start";
+let W,H,cx,cy,angle=0,score=0,hp=100,charge=0,stage=1,cleared=0,target=12,combo=0,shake=0,running=false,orbs=[],parts=[],stars=[],lastSpawn=0,actx,mode="start";
 let bestStage=Number(localStorage.getItem("hb_best")||1);
 document.getElementById("mBadge").textContent="BEST STAGE: "+bestStage;
-function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;cx=W/2;cy=H/2}
+function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;cx=W/2;cy=H/2;stars=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+.5,a:Math.random()}))}
 addEventListener("resize",resize);resize();
 function tone(f,t="sine",d=.12){try{actx=actx||new(AudioContext||webkitAudioContext)();let o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.12,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
 function aim(x,y){angle=Math.atan2(y-cy,x-cx)}
 addEventListener("pointermove",e=>{if(running)aim(e.clientX,e.clientY)});
 addEventListener("pointerdown",e=>{if(running)aim(e.clientX,e.clientY)});
 function startStage(st){
-  stage=st;cleared=0;target=8+stage*4;orbs=[];parts=[];
+  stage=st;cleared=0;target=10+stage*4;orbs=[];parts=[];combo=0;
   if(st===1){score=0;hp=100;charge=0}
   running=true;document.getElementById("menu").style.display="none";
   document.getElementById("bonusBtn").style.display="none";
@@ -75,12 +77,13 @@ function showAd(type,cb){
   /* AD_CALL_TAG */
   if(cb)cb();
 }
-function triggerNova(){if(!running||charge<100)return;charge=0;tone(180,"sawtooth",.35);orbs.forEach(o=>{score+=15;cleared++;boom(o.x,o.y,o.c)});orbs=[];checkWin();updateHUD()}
-function boom(x,y,c){for(let i=0;i<10;i++)parts.push({x,y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,l:1,c})}
+function triggerNova(){if(!running||charge<100)return;charge=0;shake=14;tone(160,"sawtooth",.4);orbs.forEach(o=>{score+=20;cleared++;boom(o.x,o.y,o.c,14)});orbs=[];checkWin();updateHUD()}
+function boom(x,y,c,n=10){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,l:1,c})}
 function updateHUD(){
-  document.getElementById("lv").textContent=stage;
+  document.getElementById("lv").textContent=stage+(stage%5===0?" (BOSS)":"");
   document.getElementById("sc").textContent=score;
   document.getElementById("hp").textContent=hp;
+  document.getElementById("comboTag").textContent=combo>=2?"COMBO x"+Math.min(5,1+Math.floor(combo/3)):"";
   document.getElementById("barFill").style.width=Math.min(100,(cleared/target)*100)+"%";
   const b=document.getElementById("novaBtn");
   b.textContent=charge>=100?"UNLEASH SOLAR NOVA!":`SOLAR NOVA (${charge}%)`;
@@ -94,7 +97,7 @@ function checkWin(){
     showAd("midgame",()=>{
       document.getElementById("mBadge").textContent="STAGE "+stage+" CLEARED!";
       document.getElementById("mTitle").textContent="SECTOR SECURED";
-      document.getElementById("mDesc").textContent="Score: "+score+" | Next: Stage "+(stage+1)+(stage===1?" (Unlocks Zig-Zag Orbs!)":stage===2?" (Unlocks Heavy Cores!)":"");
+      document.getElementById("mDesc").textContent="Score: "+score+" | Next: Stage "+(stage+1)+((stage+1)%5===0?" (WARNING: BOSS STAGE!)":"");
       const mb=document.getElementById("mainBtn");mb.textContent="NEXT STAGE "+(stage+1);mb.onclick=()=>startStage(stage+1);
       const bb=document.getElementById("bonusBtn");bb.textContent="AD: +50% SHIELD & BONUS";bb.style.display="inline-block";
       document.getElementById("menu").style.display="flex";
@@ -103,36 +106,43 @@ function checkWin(){
 }
 function spawnOrb(){
   const a=Math.random()*Math.PI*2,r=Math.max(W,H)*.65,isGold=Math.random()<.5;
-  const zig=stage>=2&&Math.random()<.4,heavy=stage>=3&&Math.random()<.28;
-  orbs.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,a,sp:GAME_SETTINGS.baseSpeed+stage*.22,gold:isGold,c:isGold?"#fbbf24":"#22d3ee",zig,heavy,rad:heavy?13:9,ph:Math.random()*6});
+  const isBoss=stage%5===0&&cleared>=target-3&&orbs.filter(x=>x.boss).length===0;
+  const zig=!isBoss&&stage>=2&&Math.random()<.4,heavy=!isBoss&&stage>=3&&Math.random()<.28;
+  orbs.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,a,sp:isBoss?1.15:GAME_SETTINGS.baseSpeed+stage*.22,gold:isGold,c:isGold?"#fbbf24":"#22d3ee",zig,heavy,boss:isBoss,bHp:isBoss?3:1,rad:isBoss?22:heavy?13:9,ph:Math.random()*6});
 }
 function normDiff(a,b){let d=(a-b+Math.PI*3)%(Math.PI*2)-Math.PI;return Math.abs(d)}
 function loop(t){
   if(!running)return;
-  ctx.fillStyle="rgba(7,11,20,.32)";ctx.fillRect(0,0,W,H);
-  const interval=Math.max(460,GAME_SETTINGS.baseSpawnMs-stage*85);
+  ctx.save();
+  if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85;if(shake<.5)shake=0}
+  ctx.fillStyle="rgba(5,8,17,.35)";ctx.fillRect(0,0,W,H);
+  stars.forEach(s=>{s.a+=.02;ctx.fillStyle=`rgba(255,255,255,${.2+Math.abs(Math.sin(s.a))*.5})`;ctx.fillRect(s.x,s.y,s.s,s.s)});
+  const interval=Math.max(450,GAME_SETTINGS.baseSpawnMs-stage*80);
   if(t-lastSpawn>interval){spawnOrb();lastSpawn=t}
   const rad=Math.min(W,H)*.14+24;
-  ctx.lineWidth=10;ctx.lineCap="round";
-  ctx.strokeStyle="#fbbf24";ctx.beginPath();ctx.arc(cx,cy,rad,angle-1.15,angle+1.15);ctx.stroke();
-  ctx.strokeStyle="#22d3ee";ctx.beginPath();ctx.arc(cx,cy,rad,angle+Math.PI-1.15,angle+Math.PI+1.15);ctx.stroke();
-  ctx.fillStyle="#1e293b";ctx.beginPath();ctx.arc(cx,cy,rad-16,0,Math.PI*2);ctx.fill();
+  ctx.shadowBlur=18;ctx.lineWidth=11;ctx.lineCap="round";
+  ctx.shadowColor="#fbbf24";ctx.strokeStyle="#fbbf24";ctx.beginPath();ctx.arc(cx,cy,rad,angle-1.15,angle+1.15);ctx.stroke();
+  ctx.shadowColor="#22d3ee";ctx.strokeStyle="#22d3ee";ctx.beginPath();ctx.arc(cx,cy,rad,angle+Math.PI-1.15,angle+Math.PI+1.15);ctx.stroke();
+  ctx.shadowBlur=0;
+  ctx.fillStyle="#0f172a";ctx.beginPath();ctx.arc(cx,cy,rad-16,0,Math.PI*2);ctx.fill();
   ctx.fillStyle=charge>=100?"#fbbf24":"#38bdf8";ctx.beginPath();ctx.arc(cx,cy,(rad-22)*(hp/100),0,Math.PI*2);ctx.fill();
   for(let i=orbs.length-1;i>=0;i--){
     let o=orbs[i];o.ph+=.08;let curA=o.a+(o.zig?Math.sin(o.ph)*.25:0);
     o.x-=Math.cos(curA)*o.sp;o.y-=Math.sin(curA)*o.sp;
     let dist=Math.hypot(o.x-cx,o.y-cy),incA=Math.atan2(o.y-cy,o.x-cx);
-    ctx.fillStyle=o.c;ctx.beginPath();ctx.arc(o.x,o.y,o.rad,0,Math.PI*2);ctx.fill();
-    if(o.heavy){ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke()}
-    if(dist<=rad+8&&dist>=rad-10){
+    ctx.shadowBlur=14;ctx.shadowColor=o.c;ctx.fillStyle=o.c;ctx.beginPath();ctx.arc(o.x,o.y,o.rad,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    if(o.heavy||o.boss){ctx.strokeStyle="#fff";ctx.lineWidth=2.5;ctx.stroke()}
+    if(dist<=rad+10&&dist>=rad-10){
       let hitGold=normDiff(incA,angle)<1.2,hitCyan=normDiff(incA,angle+Math.PI)<1.2;
       if((o.gold&&hitGold)||(!o.gold&&hitCyan)){
-        score+=o.heavy?25:10;cleared++;charge=Math.min(100,charge+GAME_SETTINGS.novaGain);
-        boom(o.x,o.y,o.c);tone(o.heavy?540:700,"sine",.08);orbs.splice(i,1);updateHUD();checkWin();continue;
+        combo++;let mult=Math.min(5,1+Math.floor(combo/3));
+        if(o.boss&&o.bHp>1){o.bHp--;o.gold=!o.gold;o.c=o.gold?"#fbbf24":"#22d3ee";o.x+=Math.cos(curA)*85;o.y+=Math.sin(curA)*85;shake=8;boom(o.x,o.y,"#ffffff",12);tone(420,"square",.12);continue}
+        score+=(o.boss?100:o.heavy?25:10)*mult;cleared++;charge=Math.min(100,charge+GAME_SETTINGS.novaGain);
+        shake=o.boss?14:4;boom(o.x,o.y,o.c,o.boss?24:10);tone(650+combo*15,"sine",.08);orbs.splice(i,1);updateHUD();checkWin();continue;
       }
     }
     if(dist<rad-14){
-      hp=Math.max(0,hp-(o.heavy?30:20));boom(o.x,o.y,"#ef4444");tone(130,"sawtooth",.2);orbs.splice(i,1);updateHUD();
+      combo=0;shake=12;hp=Math.max(0,hp-(o.boss?45:o.heavy?30:20));boom(o.x,o.y,"#ef4444",15);tone(130,"sawtooth",.22);orbs.splice(i,1);updateHUD();
       if(hp<=0){
         running=false;mode="lose";
         showAd("midgame",()=>{
@@ -147,6 +157,7 @@ function loop(t){
     }
   }
   for(let i=parts.length-1;i>=0;i--){let p=parts[i];p.x+=p.vx;p.y+=p.vy;p.l-=.04;if(p.l<=0){parts.splice(i,1);continue}ctx.globalAlpha=p.l;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,4,4);ctx.globalAlpha=1}
+  ctx.restore();
   requestAnimationFrame(loop);
 }
 </script>
