@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Helio Bastion: Polarity Guard</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23070b14'/><circle cx='50' cy='50' r='34' fill='none' stroke='%23fbbf24' stroke-width='9' stroke-dasharray='53 53'/><circle cx='50' cy='50' r='34' fill='none' stroke='%2322d3ee' stroke-width='9' stroke-dasharray='53 53' stroke-dashoffset='53'/><circle cx='50' cy='50' r='17' fill='%2338bdf8'/></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+body{background:#070b14;color:#fff;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+#ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;gap:8px}
+.pill{background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.15);padding:7px 12px;border-radius:99px}
+#barWrap{width:100%;max-width:340px;height:8px;background:rgba(255,255,255,.12);border-radius:99px;margin:10px auto 0;overflow:hidden}
+#barFill{height:100%;width:0%;background:linear-gradient(90deg,#fbbf24,#22d3ee);transition:width .2s}
+#novaBtn{pointer-events:auto;align-self:center;background:linear-gradient(135deg,#f59e0b,#06b6d4);border:none;color:#070b14;font-weight:900;padding:12px 26px;border-radius:99px;font-size:15px;opacity:.35;transform:scale(.95);transition:.2s}
+#novaBtn.ready{opacity:1;transform:scale(1.05);box-shadow:0 0 25px rgba(6,182,212,.7);cursor:pointer}
+#menu{position:fixed;inset:0;background:rgba(7,11,20,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:10}
+.badge{background:rgba(34,211,238,.15);color:#22d3ee;border:1px solid rgba(34,211,238,.4);padding:5px 14px;border-radius:99px;font-size:13px;font-weight:700;margin-bottom:10px}
+h1{font-size:30px;letter-spacing:1px;background:linear-gradient(90deg,#fbbf24,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+p{color:#94a3b8;max-width:340px;line-height:1.5;margin-bottom:20px;font-size:15px}
+.btn{background:#22d3ee;color:#070b14;border:none;padding:14px 34px;border-radius:99px;font-size:17px;font-weight:800;cursor:pointer;margin:6px;width:240px}
+.btn.alt{background:#fbbf24}
+</style>
+<!-- AD_HEAD_TAG -->
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div>
+    <div class="top">
+      <div class="pill">STAGE <span id="lv">1</span></div>
+      <div class="pill">SCORE: <span id="sc">0</span></div>
+      <div class="pill">SHIELD: <span id="hp">100</span>%</div>
+    </div>
+    <div id="barWrap"><div id="barFill"></div></div>
+  </div>
+  <button id="novaBtn" onclick="triggerNova()">SOLAR NOVA (0%)</button>
+</div>
+<div id="menu">
+  <div class="badge" id="mBadge">BEST STAGE: 1</div>
+  <h1 id="mTitle">HELIO BASTION</h1>
+  <p id="mDesc">Rotate the dual polarity arcs to absorb matching Gold &amp; Cyan energy orbs. Clear each wave to advance!</p>
+  <button class="btn" id="mainBtn" onclick="startStage(1)">START STAGE 1</button>
+  <button class="btn alt" id="bonusBtn" style="display:none" onclick="triggerRewardAd()">REWARD (+50% SHIELD)</button>
+</div>
+<script>
+const GAME_SETTINGS={version:"2.0.0",baseSpeed:1.65,baseSpawnMs:1200,novaGain:20};
+const canvas=document.getElementById("c"),ctx=canvas.getContext("2d");
+let W,H,cx,cy,angle=0,score=0,hp=100,charge=0,stage=1,cleared=0,target=10,running=false,orbs=[],parts=[],lastSpawn=0,actx,mode="start";
+let bestStage=Number(localStorage.getItem("hb_best")||1);
+document.getElementById("mBadge").textContent="BEST STAGE: "+bestStage;
+function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;cx=W/2;cy=H/2}
+addEventListener("resize",resize);resize();
+function tone(f,t="sine",d=.12){try{actx=actx||new(AudioContext||webkitAudioContext)();let o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.12,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function aim(x,y){angle=Math.atan2(y-cy,x-cx)}
+addEventListener("pointermove",e=>{if(running)aim(e.clientX,e.clientY)});
+addEventListener("pointerdown",e=>{if(running)aim(e.clientX,e.clientY)});
+function startStage(st){
+  stage=st;cleared=0;target=8+stage*4;orbs=[];parts=[];
+  if(st===1){score=0;hp=100;charge=0}
+  running=true;document.getElementById("menu").style.display="none";
+  document.getElementById("bonusBtn").style.display="none";
+  updateHUD();tone(520,"triangle",.15);requestAnimationFrame(loop);
+}
+function triggerRewardAd(){
+  showAd("rewarded",()=>{
+    hp=Math.min(100,hp+50);
+    if(mode==="win"){score+=stage*50;startStage(stage+1)}
+    else{orbs=[];running=true;document.getElementById("menu").style.display="none";updateHUD();requestAnimationFrame(loop)}
+  });
+}
+function showAd(type,cb){
+  /* AD_CALL_TAG */
+  if(cb)cb();
+}
+function triggerNova(){if(!running||charge<100)return;charge=0;tone(180,"sawtooth",.35);orbs.forEach(o=>{score+=15;cleared++;boom(o.x,o.y,o.c)});orbs=[];checkWin();updateHUD()}
+function boom(x,y,c){for(let i=0;i<10;i++)parts.push({x,y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,l:1,c})}
+function updateHUD(){
+  document.getElementById("lv").textContent=stage;
+  document.getElementById("sc").textContent=score;
+  document.getElementById("hp").textContent=hp;
+  document.getElementById("barFill").style.width=Math.min(100,(cleared/target)*100)+"%";
+  const b=document.getElementById("novaBtn");
+  b.textContent=charge>=100?"UNLEASH SOLAR NOVA!":`SOLAR NOVA (${charge}%)`;
+  b.className=charge>=100?"ready":"";
+}
+function checkWin(){
+  if(cleared>=target&&running){
+    running=false;mode="win";
+    if(stage+1>bestStage){bestStage=stage+1;localStorage.setItem("hb_best",bestStage)}
+    tone(780,"triangle",.25);
+    showAd("midgame",()=>{
+      document.getElementById("mBadge").textContent="STAGE "+stage+" CLEARED!";
+      document.getElementById("mTitle").textContent="SECTOR SECURED";
+      document.getElementById("mDesc").textContent="Score: "+score+" | Next: Stage "+(stage+1)+(stage===1?" (Unlocks Zig-Zag Orbs!)":stage===2?" (Unlocks Heavy Cores!)":"");
+      const mb=document.getElementById("mainBtn");mb.textContent="NEXT STAGE "+(stage+1);mb.onclick=()=>startStage(stage+1);
+      const bb=document.getElementById("bonusBtn");bb.textContent="AD: +50% SHIELD & BONUS";bb.style.display="inline-block";
+      document.getElementById("menu").style.display="flex";
+    });
+  }
+}
+function spawnOrb(){
+  const a=Math.random()*Math.PI*2,r=Math.max(W,H)*.65,isGold=Math.random()<.5;
+  const zig=stage>=2&&Math.random()<.4,heavy=stage>=3&&Math.random()<.28;
+  orbs.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,a,sp:GAME_SETTINGS.baseSpeed+stage*.22,gold:isGold,c:isGold?"#fbbf24":"#22d3ee",zig,heavy,rad:heavy?13:9,ph:Math.random()*6});
+}
+function normDiff(a,b){let d=(a-b+Math.PI*3)%(Math.PI*2)-Math.PI;return Math.abs(d)}
+function loop(t){
+  if(!running)return;
+  ctx.fillStyle="rgba(7,11,20,.32)";ctx.fillRect(0,0,W,H);
+  const interval=Math.max(460,GAME_SETTINGS.baseSpawnMs-stage*85);
+  if(t-lastSpawn>interval){spawnOrb();lastSpawn=t}
+  const rad=Math.min(W,H)*.14+24;
+  ctx.lineWidth=10;ctx.lineCap="round";
+  ctx.strokeStyle="#fbbf24";ctx.beginPath();ctx.arc(cx,cy,rad,angle-1.15,angle+1.15);ctx.stroke();
+  ctx.strokeStyle="#22d3ee";ctx.beginPath();ctx.arc(cx,cy,rad,angle+Math.PI-1.15,angle+Math.PI+1.15);ctx.stroke();
+  ctx.fillStyle="#1e293b";ctx.beginPath();ctx.arc(cx,cy,rad-16,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=charge>=100?"#fbbf24":"#38bdf8";ctx.beginPath();ctx.arc(cx,cy,(rad-22)*(hp/100),0,Math.PI*2);ctx.fill();
+  for(let i=orbs.length-1;i>=0;i--){
+    let o=orbs[i];o.ph+=.08;let curA=o.a+(o.zig?Math.sin(o.ph)*.25:0);
+    o.x-=Math.cos(curA)*o.sp;o.y-=Math.sin(curA)*o.sp;
+    let dist=Math.hypot(o.x-cx,o.y-cy),incA=Math.atan2(o.y-cy,o.x-cx);
+    ctx.fillStyle=o.c;ctx.beginPath();ctx.arc(o.x,o.y,o.rad,0,Math.PI*2);ctx.fill();
+    if(o.heavy){ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke()}
+    if(dist<=rad+8&&dist>=rad-10){
+      let hitGold=normDiff(incA,angle)<1.2,hitCyan=normDiff(incA,angle+Math.PI)<1.2;
+      if((o.gold&&hitGold)||(!o.gold&&hitCyan)){
+        score+=o.heavy?25:10;cleared++;charge=Math.min(100,charge+GAME_SETTINGS.novaGain);
+        boom(o.x,o.y,o.c);tone(o.heavy?540:700,"sine",.08);orbs.splice(i,1);updateHUD();checkWin();continue;
+      }
+    }
+    if(dist<rad-14){
+      hp=Math.max(0,hp-(o.heavy?30:20));boom(o.x,o.y,"#ef4444");tone(130,"sawtooth",.2);orbs.splice(i,1);updateHUD();
+      if(hp<=0){
+        running=false;mode="lose";
+        showAd("midgame",()=>{
+          document.getElementById("mBadge").textContent="BEST STAGE: "+bestStage;
+          document.getElementById("mTitle").textContent="REACTOR BREACHED";
+          document.getElementById("mDesc").textContent="Reached Stage "+stage+" | Score: "+score;
+          const mb=document.getElementById("mainBtn");mb.textContent="PLAY AGAIN";mb.onclick=()=>startStage(1);
+          const bb=document.getElementById("bonusBtn");bb.textContent="REVIVE STAGE "+stage+" (+50% SHIELD)";bb.style.display="inline-block";
+          document.getElementById("menu").style.display="flex";
+        });return;
+      }
+    }
+  }
+  for(let i=parts.length-1;i>=0;i--){let p=parts[i];p.x+=p.vx;p.y+=p.vy;p.l-=.04;if(p.l<=0){parts.splice(i,1);continue}ctx.globalAlpha=p.l;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,4,4);ctx.globalAlpha=1}
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
