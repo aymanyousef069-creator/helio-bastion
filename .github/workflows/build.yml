@@ -65,8 +65,8 @@ jobs:
                   'if(window.ID&&ID.GameAPI){ID.GameAPI.Ads.show(()=>done());return;}'
               ),
               "4_HelioBastion_GamePix.zip": (
-                  f'<script src="{gp_src}"></script><script>window.addEventListener("load",function(){{if(window.GamePix&&GamePix.loaded)GamePix.loaded();}});</script>',
-                  'if(window.GamePix&&GamePix.ads){(type==="rewarded"?GamePix.ads.reward():GamePix.ads.interstitial()).then(()=>done()).catch(()=>done());return;}'
+                  f'<script src="{gp_src}"></script><script>window.addEventListener("load",function(){{if(window.GamePix)GamePix.loaded();}});</script>',
+                  'if(window.GamePix){(type==="rewarded"?GamePix.rewardAd():GamePix.interstitialAd()).then(()=>done()).catch(()=>done());return;}'
               ),
               "5_HelioBastion_CrazyGames.zip": (
                   f'<script src="{cg_src}"></script><script>window.addEventListener("load",async()=>{{try{{if(window.CrazyGames)await CrazyGames.SDK.init();}}catch(e){{}}}});</script>',
