@@ -9,11 +9,12 @@
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
 body{background:#050811;color:#fff;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:none}
 canvas{display:block;width:100vw;height:100vh}
-#ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:16px}
-.top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;gap:6px}
-.pill{background:rgba(15,23,42,.85);border:1px solid rgba(56,189,248,.28);padding:7px 12px;border-radius:99px;box-shadow:0 4px 15px rgba(0,0,0,.4)}
-#comboTag{text-align:center;font-size:18px;font-weight:900;color:#fbbf24;text-shadow:0 0 12px rgba(251,191,36,.8);margin-top:6px;height:22px}
-#barWrap{width:100%;max-width:340px;height:8px;background:rgba(255,255,255,.12);border-radius:99px;margin:8px auto 0;overflow:hidden}
+#ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px;gap:5px;flex-wrap:wrap}
+.pill{background:rgba(15,23,42,.88);border:1px solid rgba(56,189,248,.3);padding:6px 11px;border-radius:99px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+#muteBtn{pointer-events:auto;cursor:pointer;background:rgba(15,23,42,.88);border:1px solid rgba(251,191,36,.4);color:#fbbf24;padding:6px 11px;border-radius:99px;font-weight:800;font-size:13px}
+#comboTag{text-align:center;font-size:17px;font-weight:900;color:#fbbf24;text-shadow:0 0 12px rgba(251,191,36,.8);margin-top:5px;height:20px}
+#barWrap{width:100%;max-width:340px;height:8px;background:rgba(255,255,255,.12);border-radius:99px;margin:7px auto 0;overflow:hidden}
 #barFill{height:100%;width:0%;background:linear-gradient(90deg,#fbbf24,#22d3ee);transition:width .2s}
 #novaBtn{pointer-events:auto;align-self:center;background:linear-gradient(135deg,#f59e0b,#06b6d4);border:none;color:#050811;font-weight:900;padding:13px 28px;border-radius:99px;font-size:15px;opacity:.35;transform:scale(.95);transition:.2s}
 #novaBtn.ready{opacity:1;transform:scale(1.06);box-shadow:0 0 28px rgba(34,211,238,.85);cursor:pointer}
@@ -34,6 +35,7 @@ p{color:#cbd5e1;max-width:340px;line-height:1.55;margin-bottom:22px;font-size:15
       <div class="pill">STAGE <span id="lv">1</span></div>
       <div class="pill">SCORE: <span id="sc">0</span></div>
       <div class="pill">SHIELD: <span id="hp">100</span>%</div>
+      <button id="muteBtn" onclick="toggleMute()">SFX: ON</button>
     </div>
     <div id="barWrap"><div id="barFill"></div></div>
     <div id="comboTag"></div>
@@ -48,34 +50,44 @@ p{color:#cbd5e1;max-width:340px;line-height:1.55;margin-bottom:22px;font-size:15
   <button class="btn alt" id="bonusBtn" style="display:none" onclick="triggerRewardAd()">REWARD (+50% SHIELD)</button>
 </div>
 <script>
-const GAME_SETTINGS={version:"3.0.0",baseSpeed:1.7,baseSpawnMs:1180,novaGain:20};
+const GAME_SETTINGS={version:"4.0.0",baseSpeed:1.7,baseSpawnMs:1180,novaGain:20};
 const canvas=document.getElementById("c"),ctx=canvas.getContext("2d");
-let W,H,cx,cy,angle=0,score=0,hp=100,charge=0,stage=1,cleared=0,target=12,combo=0,shake=0,running=false,orbs=[],parts=[],stars=[],lastSpawn=0,actx,mode="start";
+let W,H,cx,cy,angle=0,score=0,hp=100,charge=0,stage=1,cleared=0,target=12,combo=0,shake=0,running=false,muted=false,adActive=false,orbs=[],parts=[],stars=[],lastSpawn=0,actx,mode="start";
 let bestStage=Number(localStorage.getItem("hb_best")||1);
 document.getElementById("mBadge").textContent="BEST STAGE: "+bestStage;
 function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;cx=W/2;cy=H/2;stars=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+.5,a:Math.random()}))}
 addEventListener("resize",resize);resize();
-function tone(f,t="sine",d=.12){try{actx=actx||new(AudioContext||webkitAudioContext)();let o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.12,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+function toggleMute(){muted=!muted;document.getElementById("muteBtn").textContent=muted?"SFX: OFF":"SFX: ON"}
+function tone(f,t="sine",d=.12){if(muted||adActive)return;try{actx=actx||new(AudioContext||webkitAudioContext)();let o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.12,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
 function aim(x,y){angle=Math.atan2(y-cy,x-cx)}
 addEventListener("pointermove",e=>{if(running)aim(e.clientX,e.clientY)});
 addEventListener("pointerdown",e=>{if(running)aim(e.clientX,e.clientY)});
+function setGameplayState(active){
+  try{
+    if(window.CrazyGames&&CrazyGames.SDK&&CrazyGames.SDK.game){
+      active?CrazyGames.SDK.game.gameplayStart():CrazyGames.SDK.game.gameplayStop();
+    }
+  }catch(e){}
+}
 function startStage(st){
   stage=st;cleared=0;target=10+stage*4;orbs=[];parts=[];combo=0;
   if(st===1){score=0;hp=100;charge=0}
   running=true;document.getElementById("menu").style.display="none";
   document.getElementById("bonusBtn").style.display="none";
-  updateHUD();tone(520,"triangle",.15);requestAnimationFrame(loop);
+  setGameplayState(true);updateHUD();tone(520,"triangle",.15);requestAnimationFrame(loop);
 }
 function triggerRewardAd(){
   showAd("rewarded",()=>{
     hp=Math.min(100,hp+50);
     if(mode==="win"){score+=stage*50;startStage(stage+1)}
-    else{orbs=[];running=true;document.getElementById("menu").style.display="none";updateHUD();requestAnimationFrame(loop)}
+    else{orbs=[];running=true;document.getElementById("menu").style.display="none";setGameplayState(true);updateHUD();requestAnimationFrame(loop)}
   });
 }
 function showAd(type,cb){
+  adActive=true;
+  const done=()=>{adActive=false;if(cb)cb()};
   /* AD_CALL_TAG */
-  if(cb)cb();
+  done();
 }
 function triggerNova(){if(!running||charge<100)return;charge=0;shake=14;tone(160,"sawtooth",.4);orbs.forEach(o=>{score+=20;cleared++;boom(o.x,o.y,o.c,14)});orbs=[];checkWin();updateHUD()}
 function boom(x,y,c,n=10){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,l:1,c})}
@@ -91,7 +103,7 @@ function updateHUD(){
 }
 function checkWin(){
   if(cleared>=target&&running){
-    running=false;mode="win";
+    running=false;mode="win";setGameplayState(false);
     if(stage+1>bestStage){bestStage=stage+1;localStorage.setItem("hb_best",bestStage)}
     tone(780,"triangle",.25);
     showAd("midgame",()=>{
@@ -144,7 +156,7 @@ function loop(t){
     if(dist<rad-14){
       combo=0;shake=12;hp=Math.max(0,hp-(o.boss?45:o.heavy?30:20));boom(o.x,o.y,"#ef4444",15);tone(130,"sawtooth",.22);orbs.splice(i,1);updateHUD();
       if(hp<=0){
-        running=false;mode="lose";
+        running=false;mode="lose";setGameplayState(false);
         showAd("midgame",()=>{
           document.getElementById("mBadge").textContent="BEST STAGE: "+bestStage;
           document.getElementById("mTitle").textContent="REACTOR BREACHED";
