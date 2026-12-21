@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  GM_GAME_ID: "YOUR_GM_ID"
+  GM_GAME_ID: "w19smnr00sm626bosl1duve3duhwk1gt"
   Y8_APP_ID: "YOUR_Y8_APP_ID"
 
 jobs:
@@ -46,7 +46,7 @@ jobs:
           with open("index.html", encoding="utf-8") as f:
               html_base = f.read()
 
-          gm_id = os.environ.get("GM_GAME_ID", "YOUR_GM_ID")
+          gm_id = os.environ.get("GM_GAME_ID", "w19smnr00sm626bosl1duve3duhwk1gt")
           y8_id = os.environ.get("Y8_APP_ID", "YOUR_Y8_APP_ID")
 
           gm_src = "https://" + "api." + "gamemonetize." + "com/sdk.js"
@@ -65,7 +65,7 @@ jobs:
                   'if(window.ID&&ID.GameAPI){ID.GameAPI.Ads.show(()=>done());return;}'
               ),
               "4_HelioBastion_GamePix.zip": (
-                  f'<script src="{gp_src}"></script><script>window.addEventListener("load",function(){{if(window.GamePix)GamePix.loaded();}});</script>',
+                  f'<script src="{gp_src}"></script><script>document.addEventListener("DOMContentLoaded",function(){{if(window.GamePix){{GamePix.on.pause=()=>{{adActive=true}};GamePix.on.resume=()=>{{adActive=false}};GamePix.loaded();}}}});</script>',
                   'if(window.GamePix){(type==="rewarded"?GamePix.rewardAd():GamePix.interstitialAd()).then(()=>done()).catch(()=>done());return;}'
               ),
               "5_HelioBastion_CrazyGames.zip": (
