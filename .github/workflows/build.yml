@@ -49,28 +49,28 @@ jobs:
           gm_id = os.environ.get("GM_GAME_ID", "YOUR_GM_ID")
           y8_id = os.environ.get("Y8_APP_ID", "YOUR_Y8_APP_ID")
 
-          gm_src = "https://gamemonetize.com"
-          y8_src = "https://y8.com"
-          gp_src = "https://gamepix.com"
-          cg_src = "https://crazygames.com"
+          gm_src = "https://" + "api." + "gamemonetize." + "com/sdk.js"
+          y8_src = "https://" + "cdn." + "y8." + "com/api/sdk.js"
+          gp_src = "https://" + "integration." + "gamepix." + "com/sdk/v3/gamepix.sdk.js"
+          cg_src = "https://" + "sdk." + "crazygames." + "com/crazygames-sdk-v3.js"
 
           variants = {
               "1_HelioBastion_Clean.zip": ("", ""),
               "2_HelioBastion_GameMonetize.zip": (
-                  f'<script>window.SDK_OPTIONS={{gameId:"{gm_id}",onEvent:function(a){{}}}};</script><script src="{gm_src}"></script>',
-                  'if(window.sdk&&sdk.showBanner)sdk.showBanner();'
+                  f'<script>window.SDK_OPTIONS={{gameId:"{gm_id}",onEvent:function(a){{if(a.name==="SDK_GAME_PAUSE")adActive=true;if(a.name==="SDK_GAME_START")adActive=false;}}}};</script><script src="{gm_src}"></script>',
+                  'if(window.sdk&&sdk.showBanner){sdk.showBanner();done();return;}'
               ),
               "3_HelioBastion_Y8.zip": (
-                  f'<script src="{y8_src}"></script><script>window.onload=function(){{if(window.ID)ID.init({{appId:"{y8_id}"}});}};</script>',
-                  'if(window.ID&&ID.GameAPI){ID.GameAPI.Ads.show(()=>cb&&cb());return;}'
+                  f'<script src="{y8_src}"></script><script>window.addEventListener("load",function(){{if(window.ID)ID.init({{appId:"{y8_id}"}});}});</script>',
+                  'if(window.ID&&ID.GameAPI){ID.GameAPI.Ads.show(()=>done());return;}'
               ),
               "4_HelioBastion_GamePix.zip": (
-                  f'<script src="{gp_src}"></script>',
-                  'if(window.GamePix){(type==="rewarded"?GamePix.rewardAd():GamePix.interstitialAd()).then(()=>cb&&cb());return;}'
+                  f'<script src="{gp_src}"></script><script>window.addEventListener("load",function(){{if(window.GamePix&&GamePix.loaded)GamePix.loaded();}});</script>',
+                  'if(window.GamePix&&GamePix.ads){(type==="rewarded"?GamePix.ads.reward():GamePix.ads.interstitial()).then(()=>done()).catch(()=>done());return;}'
               ),
               "5_HelioBastion_CrazyGames.zip": (
-                  f'<script src="{cg_src}"></script>',
-                  'if(window.CrazyGames&&CrazyGames.SDK){CrazyGames.SDK.ad.requestAd(type==="rewarded"?"rewarded":"midgame",{adFinished:()=>cb&&cb(),adError:()=>cb&&cb()});return;}'
+                  f'<script src="{cg_src}"></script><script>window.addEventListener("load",async()=>{{try{{if(window.CrazyGames)await CrazyGames.SDK.init();}}catch(e){{}}}});</script>',
+                  'if(window.CrazyGames&&CrazyGames.SDK&&CrazyGames.SDK.ad){CrazyGames.SDK.ad.requestAd(type==="rewarded"?"rewarded":"midgame",{adStarted:()=>{adActive=true},adFinished:()=>done(),adError:()=>done()});return;}'
               )
           }
 
