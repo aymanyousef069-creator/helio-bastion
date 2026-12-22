@@ -3,40 +3,45 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Helio Bastion 3D: Polarity Guard</title>
+<title>Helio Bastion: Polarity Guard</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
-body{background:#03050c;color:#fff;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:none}
+body{background:#050814;color:#fff;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
 #ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:12px;z-index:5}
 .top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:12px;gap:5px;flex-wrap:wrap}
-.pill{background:rgba(15,23,42,.88);border:1px solid rgba(56,189,248,.4);padding:6px 11px;border-radius:12px}
+.pill{background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.45);padding:6px 10px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 .pill span{color:#fbbf24}
-#muteBtn{pointer-events:auto;cursor:pointer;background:rgba(15,23,42,.88);border:1px solid #fbbf24;color:#fbbf24;padding:6px 11px;border-radius:12px;font-weight:800;font-size:12px}
-#barWrap{width:100%;max-width:340px;height:8px;background:rgba(255,255,255,.15);border-radius:99px;margin:7px auto 0;overflow:hidden}
+#muteBtn{pointer-events:auto;cursor:pointer;background:rgba(15,23,42,.92);border:1px solid #fbbf24;color:#fbbf24;padding:6px 10px;border-radius:12px;font-weight:800;font-size:12px}
+#barWrap{width:100%;max-width:340px;height:8px;background:rgba(255,255,255,.15);border-radius:99px;margin:6px auto 0;overflow:hidden}
 #barFill{height:100%;width:0%;background:linear-gradient(90deg,#fbbf24,#22d3ee);transition:width .2s}
-#statusTag{text-align:center;font-size:14px;font-weight:900;color:#fbbf24;text-shadow:0 0 12px #fbbf24;margin-top:4px;height:18px}
+#comms{display:flex;align-items:center;gap:10px;background:rgba(15,23,42,.9);border:1px solid rgba(251,191,36,.45);border-radius:16px;padding:6px 12px;max-width:340px;margin:6px auto 0;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#pilotCan{width:44px;height:44px;border-radius:12px;background:#1e293b;border:1.5px solid #38bdf8;flex-shrink:0}
+#commsTxt{text-align:left;font-size:11px;line-height:1.35;color:#e2e8f0}
+#commsTxt b{color:#fbbf24;display:block;font-size:11px}
 #novaBtn{pointer-events:auto;align-self:center;background:linear-gradient(135deg,#f59e0b,#06b6d4);border:none;color:#050811;font-weight:900;padding:12px 26px;border-radius:99px;font-size:14px;opacity:.35;transform:scale(.95);transition:.2s}
 #novaBtn.ready{opacity:1;transform:scale(1.06);box-shadow:0 0 28px rgba(34,211,238,.95);cursor:pointer}
-.overlay{position:fixed;inset:0;background:radial-gradient(circle at center,rgba(15,23,42,.9),rgba(3,5,12,.97));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;z-index:20}
-.badge{background:rgba(251,191,36,.18);color:#fbbf24;border:1px solid rgba(251,191,36,.5);padding:5px 14px;border-radius:99px;font-size:12px;font-weight:800;margin-bottom:8px}
-h1{font-size:28px;letter-spacing:1.2px;background:linear-gradient(90deg,#fbbf24,#ffffff,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
-p{color:#cbd5e1;max-width:350px;line-height:1.45;margin-bottom:12px;font-size:13px}
-.diffRow{display:flex;gap:6px;margin-bottom:14px}
-.dBtn{background:rgba(15,23,42,.95);border:1px solid rgba(56,189,248,.4);color:#cbd5e1;padding:7px 13px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer}
+.overlay{position:fixed;inset:0;background:radial-gradient(circle at center,rgba(15,23,42,.88),rgba(4,6,14,.96));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;z-index:20}
+.box{background:rgba(15,23,42,.96);border:2px solid rgba(56,189,248,.45);border-radius:22px;padding:20px 16px;max-width:360px;width:100%;box-shadow:0 18px 40px rgba(0,0,0,.7)}
+.badge{display:inline-block;background:rgba(251,191,36,.18);color:#fbbf24;border:1px solid rgba(251,191,36,.5);padding:4px 13px;border-radius:99px;font-size:11px;font-weight:800;margin-bottom:8px}
+h1{font-size:26px;letter-spacing:1px;background:linear-gradient(90deg,#fbbf24,#ffffff,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+p{color:#cbd5e1;line-height:1.45;margin-bottom:12px;font-size:13px}
+.diffRow{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.dBtn{background:#1e293b;border:1px solid rgba(56,189,248,.4);color:#cbd5e1;padding:7px 11px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer}
 .dBtn.active{background:#fbbf24;color:#050811;border-color:#fbbf24}
-.btn{background:linear-gradient(90deg,#22d3ee,#38bdf8);color:#050811;border:none;padding:13px 28px;border-radius:14px;font-size:15px;font-weight:900;cursor:pointer;margin:4px;width:260px;box-shadow:0 0 20px rgba(34,211,238,.45)}
+.btn{background:linear-gradient(90deg,#22d3ee,#38bdf8);color:#050811;border:none;padding:13px 24px;border-radius:14px;font-size:15px;font-weight:900;cursor:pointer;margin:4px 0;width:100%;box-shadow:0 0 18px rgba(34,211,238,.4)}
 .btn.alt{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
-.shop{display:grid;grid-template-columns:1fr;gap:8px;width:100%;max-width:350px;margin-bottom:12px}
-.card{background:rgba(15,23,42,.95);border:1px solid rgba(56,189,248,.4);border-radius:12px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;text-align:left}
+.shop{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;text-align:left}
+.card{background:#1e293b;border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center}
 .card b{color:#fbbf24;font-size:13px;display:block}
 .card small{color:#94a3b8;font-size:11px}
 .buy{background:#22c55e;color:#052e16;border:none;padding:7px 11px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer}
 .buy:disabled{background:#334155;color:#64748b;cursor:not-allowed}
 </style>
-<script src="https://cloudflare.com"></script>
 <!-- AD_HEAD_TAG -->
 </head>
 <body>
+<canvas id="c"></canvas>
 <div id="ui">
   <div>
     <div class="top">
@@ -46,139 +51,117 @@ p{color:#cbd5e1;max-width:350px;line-height:1.45;margin-bottom:12px;font-size:13
       <button id="muteBtn" onclick="toggleMute()">AUDIO: ON</button>
     </div>
     <div id="barWrap"><div id="barFill"></div></div>
-    <div id="statusTag"></div>
+    <div id="comms">
+      <canvas id="pilotCan" width="88" height="88"></canvas>
+      <div id="commsTxt"><b>COMMANDER AVA</b><span id="avaLine">Rotate the Gold &amp; Cyan arcs to match incoming fighters!</span></div>
+    </div>
   </div>
   <button id="novaBtn" onclick="triggerNova()">SOLAR NOVA (0%)</button>
 </div>
 
 <div class="overlay" id="menu">
-  <div class="badge" id="mBadge">3D ORBITAL DEFENSE | BEST: STAGE 1</div>
-  <h1 id="mTitle">HELIO BASTION 3D</h1>
-  <p id="mDesc">Drag or move pointer to rotate the 3D Gold &amp; Cyan plasma shields! Match enemy colors, fire orbital lasers, and upgrade your 3D reactor station!</p>
-  <div class="diffRow">
-    <button class="dBtn" id="dEasy" onclick="setDiff('easy')">CADET (EASY)</button>
-    <button class="dBtn active" id="dNorm" onclick="setDiff('normal')">PILOT (NORMAL)</button>
-    <button class="dBtn" id="dHard" onclick="setDiff('hard')">ACE (PRO)</button>
+  <div class="box">
+    <div class="badge" id="mBadge">BEST RECORD: STAGE 1</div>
+    <h1 id="mTitle">HELIO BASTION</h1>
+    <p id="mDesc">Join Commander Ava at the Solar Citadel! Drag or move your pointer to align the Gold &amp; Cyan plasma shields, fire orbital turrets, and upgrade your station!</p>
+    <div class="diffRow">
+      <button class="dBtn" id="dEasy" onclick="setDiff('easy')">CADET (EASY)</button>
+      <button class="dBtn active" id="dNorm" onclick="setDiff('normal')">PILOT (NORMAL)</button>
+      <button class="dBtn" id="dHard" onclick="setDiff('hard')">ACE (PRO)</button>
+    </div>
+    <button class="btn" id="mainBtn" onclick="startStage(1)">LAUNCH MISSION</button>
+    <button class="btn alt" id="bonusBtn" style="display:none" onclick="triggerRewardAd()">AD: REVIVE &amp; +$100</button>
   </div>
-  <button class="btn" id="mainBtn" onclick="startStage(1)">LAUNCH 3D DEFENSE</button>
-  <button class="btn alt" id="bonusBtn" style="display:none" onclick="triggerRewardAd()">AD: REVIVE &amp; +$100</button>
 </div>
 
 <div class="overlay" id="shopMenu" style="display:none">
-  <div class="badge" id="sBadge">STAGE 1 SECURED!</div>
-  <h1>3D ORBITAL ARMORY</h1>
-  <p>Upgrade your 3D station defenses before the next wave.</p>
-  <div class="shop">
-    <div class="card">
-      <div><b>Plasma Shield Lv.<span id="uArcLv">1</span></b><small>Expands 3D Gold &amp; Cyan shield arcs</small></div>
-      <button class="buy" id="uArcBtn" onclick="buyUp('arc')">$50</button>
+  <div class="box">
+    <div class="badge" id="sBadge">STAGE 1 SECURED!</div>
+    <h1>ORBITAL ARMORY</h1>
+    <p>Commander Ava: "Great flying! Upgrade our citadel before the next fleet arrives."</p>
+    <div class="shop">
+      <div class="card">
+        <div><b>Plasma Shield Lv.<span id="uArcLv">1</span></b><small>Widens Gold &amp; Cyan defense arcs</small></div>
+        <button class="buy" id="uArcBtn" onclick="buyUp('arc')">$50</button>
+      </div>
+      <div class="card">
+        <div><b>Orbital Laser Lv.<span id="uTurLv">1</span></b><small>Auto-fires plasma bolts at raiders</small></div>
+        <button class="buy" id="uTurBtn" onclick="buyUp('turret')">$70</button>
+      </div>
+      <div class="card">
+        <div><b>Hull Repair (+40%)</b><small>Restores citadel shield integrity</small></div>
+        <button class="buy" id="uRepBtn" onclick="buyUp('repair')">$40</button>
+      </div>
     </div>
-    <div class="card">
-      <div><b>3D Laser Turret Lv.<span id="uTurLv">1</span></b><small>Increases orbital laser fire rate</small></div>
-      <button class="buy" id="uTurBtn" onclick="buyUp('turret')">$70</button>
-    </div>
-    <div class="card">
-      <div><b>Core Repair (+40%)</b><small>Restores 3D reactor shield</small></div>
-      <button class="buy" id="uRepBtn" onclick="buyUp('repair')">$40</button>
-    </div>
+    <button class="btn" id="nextWaveBtn" onclick="startStage(stage+1)">NEXT SECTOR</button>
+    <button class="btn alt" id="shopAdBtn" onclick="shopRewardAd()">AD: +$120 BONUS COINS</button>
   </div>
-  <button class="btn" id="nextWaveBtn" onclick="startStage(stage+1)">START NEXT STAGE</button>
-  <button class="btn alt" id="shopAdBtn" onclick="shopRewardAd()">AD: +$120 BONUS COINS</button>
 </div>
 
 <script>
-let scene,camera,renderer,coreMesh,ringOuter,ringInner,planetMesh,shieldGroup,goldArc,cyanArc,turretMesh,gridHelper;
-let W=innerWidth||360,H=innerHeight||640,angle=0,score=0,coins=0,hp=100,charge=0,stage=1,cleared=0,target=12,combo=0,shake=0,slowTimer=0,turretTick=0,lastSpawn=0;
-let arcLv=1,turretLv=1,diffMult=1,running=false,muted=false,adActive=false,enemies=[],lasers=[],parts=[],actx,bgmLoop;
-let bestStage=1;try{bestStage=Number(localStorage.getItem("hb3d_best")||1)}catch(e){}
-document.getElementById("mBadge").textContent="3D ORBITAL DEFENSE | BEST: STAGE "+bestStage;
+const canvas=document.getElementById("c"),ctx=canvas.getContext("2d");
+const pCan=document.getElementById("pilotCan"),pCtx=pCan.getContext("2d");
+let W=innerWidth||360,H=innerHeight||640,cx=W/2,cy=H*0.54,angle=0,turbAngle=0,score=0,coins=0,hp=100,charge=0,stage=1,cleared=0,target=12,combo=0,shake=0,slowTimer=0,turretTick=0,lastSpawn=0;
+let arcLv=1,turretLv=1,diffMult=1,running=false,muted=false,adActive=false,avaMood="happy",blinkTick=0;
+let orbs=[],lasers=[],parts=[],popups=[],stars=[],actx,bgmLoop;
+let bestStage=1;try{bestStage=Number(localStorage.getItem("hb_best")||1)}catch(e){}
+document.getElementById("mBadge").textContent="BEST RECORD: STAGE "+bestStage;
 
-function setDiff(mode){
-  diffMult=mode==="easy"?0.72:mode==="hard"?1.32:1;
-  document.getElementById("dEasy").className=mode==="easy"?"dBtn active":"dBtn";
-  document.getElementById("dNorm").className=mode==="normal"?"dBtn active":"dBtn";
-  document.getElementById("dHard").className=mode==="hard"?"dBtn active":"dBtn";
+function resize(){
+  W=canvas.width=innerWidth||360;H=canvas.height=innerHeight||640;cx=W/2;cy=H*0.54;
+  stars=Array.from({length:75},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2.2+.6,a:Math.random()*6,c:Math.random()<.3?"#38bdf8":Math.random()<.5?"#fbbf24":"#fff"}));
+}
+addEventListener("resize",resize);resize();
+
+function setDiff(m){
+  diffMult=m==="easy"?0.72:m==="hard"?1.32:1;
+  document.getElementById("dEasy").className=m==="easy"?"dBtn active":"dBtn";
+  document.getElementById("dNorm").className=m==="normal"?"dBtn active":"dBtn";
+  document.getElementById("dHard").className=m==="hard"?"dBtn active":"dBtn";
 }
 
-function init3D(){
-  scene=new THREE.Scene();
-  scene.fog=new THREE.FogExp2(0x03050c,0.016);
-  camera=new THREE.PerspectiveCamera(52,W/H,0.1,160);
-  camera.position.set(0,18,17);
-  camera.lookAt(0,0,1.2);
-
-  renderer=new THREE.WebGLRenderer({antialias:true});
-  renderer.setSize(W,H);
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  document.body.prepend(renderer.domElement);
-
-  scene.add(new THREE.AmbientLight(0x475569,1.5));
-  const pLight=new THREE.PointLight(0x38bdf8,3.2,48);pLight.position.set(0,4,0);scene.add(pLight);
-  const dLight=new THREE.DirectionalLight(0xfbbf24,1.3);dLight.position.set(10,20,10);scene.add(dLight);
-
-  gridHelper=new THREE.GridHelper(54,27,0x1e3a8a,0x0f172a);
-  gridHelper.position.y=-1.4;
-  scene.add(gridHelper);
-
-  const starGeo=new THREE.BufferGeometry();
-  const starPos=[];
-  for(let i=0;i<700;i++)starPos.push((Math.random()-.5)*120,(Math.random()-.5)*60-8,(Math.random()-.5)*120);
-  starGeo.setAttribute("position",new THREE.Float32BufferAttribute(starPos,3));
-  scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0x93c5fd,size:0.3})));
-
-  planetMesh=new THREE.Mesh(
-    new THREE.SphereGeometry(5.5,24,24),
-    new THREE.MeshStandardMaterial({color:0x1e1b4b,emissive:0x312e81,emissiveIntensity:0.5,roughness:0.7})
-  );
-  planetMesh.position.set(-18,-10,-26);
-  scene.add(planetMesh);
-
-  coreMesh=new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.75,1),
-    new THREE.MeshStandardMaterial({color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:0.95,roughness:0.2,metalness:0.8})
-  );
-  scene.add(coreMesh);
-
-  ringOuter=new THREE.Mesh(new THREE.TorusGeometry(2.5,0.08,12,48),new THREE.MeshBasicMaterial({color:0xfbbf24}));
-  ringOuter.rotation.x=Math.PI/2.3;
-  scene.add(ringOuter);
-
-  ringInner=new THREE.Mesh(new THREE.TorusGeometry(2.15,0.06,12,48),new THREE.MeshBasicMaterial({color:0x22d3ee}));
-  ringInner.rotation.y=Math.PI/2.5;
-  scene.add(ringInner);
-
-  turretMesh=new THREE.Mesh(
-    new THREE.ConeGeometry(0.45,1.2,6),
-    new THREE.MeshStandardMaterial({color:0xc084fc,emissive:0x7e22ce,emissiveIntensity:0.9})
-  );
-  scene.add(turretMesh);
-
-  buildShields();
+function drawCommander(){
+  blinkTick++;
+  pCtx.clearRect(0,0,88,88);
+  // Cockpit Glow
+  const g=pCtx.createRadialGradient(44,44,8,44,44,44);
+  g.addColorStop(0,avaMood==="alert"?"#7f1d1d":"#0c4a6e");g.addColorStop(1,"#0f172a");
+  pCtx.fillStyle=g;pCtx.fillRect(0,0,88,88);
+  // Flight Suit Shoulders
+  pCtx.fillStyle="#f59e0b";pCtx.beginPath();pCtx.ellipse(44,84,28,18,0,Math.PI,0);pCtx.fill();
+  pCtx.fillStyle="#1e293b";pCtx.fillRect(36,66,16,18);
+  // Neck & Face
+  pCtx.fillStyle="#fde68a";pCtx.fillRect(39,56,10,12);
+  pCtx.beginPath();pCtx.arc(44,42,18,0,Math.PI*2);pCtx.fill();
+  // Hair
+  pCtx.fillStyle="#7c2d12";pCtx.beginPath();pCtx.arc(44,38,19,Math.PI*0.95,Math.PI*2.05);pCtx.fill();
+  pCtx.fillRect(25,36,6,22);pCtx.fillRect(57,36,6,22);
+  // Eyes (with blink animation)
+  const blinking=blinkTick%140<6;
+  pCtx.fillStyle="#0f172a";
+  if(blinking){pCtx.fillRect(35,41,6,2);pCtx.fillRect(47,41,6,2)}
+  else{
+    pCtx.beginPath();pCtx.arc(38,41,2.6,0,Math.PI*2);pCtx.arc(50,41,2.6,0,Math.PI*2);pCtx.fill();
+    pCtx.fillStyle="#fff";pCtx.beginPath();pCtx.arc(39,40,1,0,Math.PI*2);pCtx.arc(51,40,1,0,Math.PI*2);pCtx.fill();
+  }
+  // Eyebrows & Mouth Expression
+  pCtx.strokeStyle="#7c2d12";pCtx.lineWidth=2;
+  if(avaMood==="alert"){
+    pCtx.beginPath();pCtx.moveTo(34,36);pCtx.lineTo(41,38);pCtx.moveTo(54,36);pCtx.lineTo(47,38);pCtx.stroke();
+    pCtx.strokeStyle="#b91c1c";pCtx.beginPath();pCtx.arc(44,53,4,Math.PI,0);pCtx.stroke();
+  }else{
+    pCtx.beginPath();pCtx.moveTo(34,37);pCtx.lineTo(41,36);pCtx.moveTo(54,37);pCtx.lineTo(47,36);pCtx.stroke();
+    pCtx.strokeStyle="#b45309";pCtx.beginPath();pCtx.arc(44,48,5,0.15*Math.PI,0.85*Math.PI);pCtx.stroke();
+  }
+  // Headset Mic
+  pCtx.strokeStyle="#38bdf8";pCtx.lineWidth=2.5;pCtx.beginPath();pCtx.arc(44,40,20,Math.PI,0);pCtx.stroke();
+  pCtx.beginPath();pCtx.moveTo(24,42);pCtx.lineTo(36,52);pCtx.stroke();
 }
 
-function buildShields(){
-  if(shieldGroup)scene.remove(shieldGroup);
-  shieldGroup=new THREE.Group();
-  const span=2.0+(arcLv-1)*0.25;
-  const gMat=new THREE.MeshStandardMaterial({color:0xfbbf24,emissive:0xd97706,emissiveIntensity:0.85,roughness:0.2});
-  const cMat=new THREE.MeshStandardMaterial({color:0x22d3ee,emissive:0x0891b2,emissiveIntensity:0.85,roughness:0.2});
-
-  goldArc=new THREE.Mesh(new THREE.TorusGeometry(4.2,0.3,12,36,span),gMat);
-  goldArc.rotation.x=Math.PI/2;
-  goldArc.rotation.z=-span/2;
-
-  cyanArc=new THREE.Mesh(new THREE.TorusGeometry(4.2,0.3,12,36,span),cMat);
-  cyanArc.rotation.x=Math.PI/2;
-  cyanArc.rotation.z=Math.PI-span/2;
-
-  shieldGroup.add(goldArc,cyanArc);
-  scene.add(shieldGroup);
+function sayAva(txt,mood="happy"){
+  avaMood=mood;
+  document.getElementById("avaLine").textContent=txt;
 }
-
-addEventListener("resize",()=>{
-  W=innerWidth||360;H=innerHeight||640;
-  if(camera&&renderer){camera.aspect=W/H;camera.updateProjectionMatrix();renderer.setSize(W,H)}
-});
 
 function toggleMute(){
   muted=!muted;document.getElementById("muteBtn").textContent=muted?"AUDIO: OFF":"AUDIO: ON";
@@ -193,41 +176,35 @@ function startBGM(){
   const seq=[130.8,164.8,196,246.9,220,196,164.8,146.8];let i=0;
   bgmLoop=setInterval(()=>{if(!muted&&!adActive&&running){tone(seq[i%seq.length],"sine",.32,.03);i++}},420);
 }
-function aim(x,y){angle=Math.atan2(y-H*0.54,x-W*0.5)}
+function aim(x,y){angle=Math.atan2(y-cy,x-cx)}
 addEventListener("pointermove",e=>{if(running)aim(e.clientX,e.clientY)});
 addEventListener("pointerdown",e=>{if(running)aim(e.clientX,e.clientY)});
 
 function setGameplayState(active){
   try{if(window.CrazyGames&&CrazyGames.SDK&&CrazyGames.SDK.game){active?CrazyGames.SDK.game.gameplayStart():CrazyGames.SDK.game.gameplayStop()}}catch(e){}
 }
-
-function spawnExplosion(pos,hex,count=12){
-  const geo=new THREE.BoxGeometry(0.3,0.3,0.3);
-  const mat=new THREE.MeshBasicMaterial({color:hex});
-  for(let i=0;i<count;i++){
-    const m=new THREE.Mesh(geo,mat);
-    m.position.copy(pos);
-    scene.add(m);
-    parts.push({m,vx:(Math.random()-.5)*0.38,vy:(Math.random()-.5)*0.38,vz:(Math.random()-.5)*0.38,life:1});
-  }
-}
+function addPopup(x,y,txt,col){popups.push({x,y,txt,col,l:1})}
+function boom(x,y,c,n=12){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*7.5,vy:(Math.random()-.5)*7.5,l:1,c})}
 
 function startStage(st){
-  if(!scene)init3D();
-  stage=st;cleared=0;target=10+stage*4;combo=0;slowTimer=0;lastSpawn=0;
-  enemies.forEach(e=>scene.remove(e.mesh));enemies=[];
-  lasers.forEach(l=>scene.remove(l.mesh));lasers=[];
-  if(st===1){score=0;coins=0;hp=100;charge=0;arcLv=1;turretLv=1;buildShields()}
-  running=true;document.getElementById("menu").style.display="none";document.getElementById("shopMenu").style.display="none";document.getElementById("bonusBtn").style.display="none";
+  resize();
+  stage=st;cleared=0;target=10+stage*4;orbs=[];lasers=[];parts=[];combo=0;slowTimer=0;lastSpawn=0;
+  if(st===1){score=0;coins=0;hp=100;charge=0;arcLv=1;turretLv=1}
+  running=true;
+  document.getElementById("menu").style.display="none";
+  document.getElementById("shopMenu").style.display="none";
+  document.getElementById("bonusBtn").style.display="none";
+  sayAva(st%5===0?"WARNING! Boss Dreadnought approaching!":"Match Gold arc with Gold ships, Cyan with Cyan!");
   setGameplayState(true);startBGM();updateHUD();tone(520,"triangle",.15);
-  spawnEnemy();
-  requestAnimationFrame(loop);
+  spawnOrb();
 }
 
 function triggerRewardAd(){
   showAd("rewarded",()=>{
-    hp=Math.min(100,hp+60);coins+=100;enemies.forEach(e=>scene.remove(e.mesh));enemies=[];
-    running=true;document.getElementById("menu").style.display="none";setGameplayState(true);startBGM();updateHUD();requestAnimationFrame(loop);
+    hp=Math.min(100,hp+60);coins+=100;orbs=[];running=true;
+    document.getElementById("menu").style.display="none";
+    sayAva("Shields restored! Back in action, Pilot!");
+    setGameplayState(true);startBGM();updateHUD();
   });
 }
 function shopRewardAd(){
@@ -237,40 +214,37 @@ function showAd(type,cb){adActive=true;const done=()=>{adActive=false;if(cb)cb()
 
 function triggerNova(){
   if(!running||charge<100)return;
-  charge=0;shake=0.8;tone(150,"sawtooth",.45,.15);
-  enemies.forEach(e=>{score+=25;coins+=8;cleared++;spawnExplosion(e.mesh.position,e.hex,14);scene.remove(e.mesh)});
-  enemies=[];checkWin();updateHUD();
+  charge=0;shake=16;tone(150,"sawtooth",.45,.15);
+  sayAva("SOLAR NOVA UNLEASHED! Sector clear!");
+  orbs.forEach(o=>{score+=25;coins+=8;cleared++;boom(o.x,o.y,o.c,15);addPopup(o.x,o.y,"+$8","#fbbf24")});
+  orbs=[];checkWin();updateHUD();
 }
-
 function updateHUD(){
   document.getElementById("lv").textContent=stage+(stage%5===0?" BOSS":"");
   document.getElementById("cn").textContent=coins;
   document.getElementById("hp").textContent=hp;
-  document.getElementById("statusTag").textContent=slowTimer>0?"CHRONO SLOW ACTIVE!":combo>=2?"COMBO x"+Math.min(5,1+Math.floor(combo/3)):"";
   document.getElementById("barFill").style.width=Math.min(100,(cleared/target)*100)+"%";
   const b=document.getElementById("novaBtn");
   b.textContent=charge>=100?"UNLEASH SOLAR NOVA!":`SOLAR NOVA (${charge}%)`;
   b.className=charge>=100?"ready":"";
 }
-
 function refreshShop(){
   let cArc=arcLv*50,cTur=turretLv*70,cRep=40;
   document.getElementById("uArcLv").textContent=arcLv;document.getElementById("uArcBtn").textContent="$"+cArc;document.getElementById("uArcBtn").disabled=coins<cArc||arcLv>=4;
   document.getElementById("uTurLv").textContent=turretLv;document.getElementById("uTurBtn").textContent="$"+cTur;document.getElementById("uTurBtn").disabled=coins<cTur||turretLv>=4;
   document.getElementById("uRepBtn").textContent="$"+cRep;document.getElementById("uRepBtn").disabled=coins<cRep||hp>=100;
-  document.getElementById("nextWaveBtn").textContent="START STAGE "+(stage+1);
+  document.getElementById("nextWaveBtn").textContent="LAUNCH STAGE "+(stage+1);
 }
 function buyUp(t){
-  if(t==="arc"&&coins>=arcLv*50&&arcLv<4){coins-=arcLv*50;arcLv++;buildShields()}
+  if(t==="arc"&&coins>=arcLv*50&&arcLv<4){coins-=arcLv*50;arcLv++}
   if(t==="turret"&&coins>=turretLv*70&&turretLv<4){coins-=turretLv*70;turretLv++}
   if(t==="repair"&&coins>=40&&hp<100){coins-=40;hp=Math.min(100,hp+40)}
   tone(780,"triangle",.15);refreshShop();updateHUD();
 }
-
 function checkWin(){
   if(cleared>=target&&running){
     running=false;setGameplayState(false);if(bgmLoop){clearInterval(bgmLoop);bgmLoop=null}
-    if(stage+1>bestStage){bestStage=stage+1;try{localStorage.setItem("hb3d_best",bestStage)}catch(e){}}
+    if(stage+1>bestStage){bestStage=stage+1;try{localStorage.setItem("hb_best",bestStage)}catch(e){}}
     tone(820,"triangle",.28);
     showAd("midgame",()=>{
       document.getElementById("sBadge").textContent="STAGE "+stage+" SECURED | SCORE: "+score;
@@ -279,100 +253,146 @@ function checkWin(){
     });
   }
 }
-
-function spawnEnemy(){
-  const a=Math.random()*Math.PI*2,dist=18,isGold=Math.random()<.5;
+function spawnOrb(){
+  const a=Math.random()*Math.PI*2,r=Math.max(W,H)*.62,isGold=Math.random()<.5;
   const isPower=Math.random()<.1;
-  const isBoss=!isPower&&stage%5===0&&cleared>=target-3&&enemies.filter(x=>x.boss).length===0;
-  const hex=isPower?0x22c55e:isGold?0xfbbf24:0x22d3ee;
-
-  const geo=isBoss?new THREE.OctahedronGeometry(1.35,0):isPower?new THREE.OctahedronGeometry(0.68,0):new THREE.ConeGeometry(0.68,1.55,5);
-  const mat=new THREE.MeshStandardMaterial({color:hex,emissive:hex,emissiveIntensity:0.7,roughness:0.25});
-  const mesh=new THREE.Mesh(geo,mat);
-  mesh.position.set(Math.cos(a)*dist,0,Math.sin(a)*dist);
-  if(!isBoss&&!isPower){mesh.rotation.x=Math.PI/2;mesh.rotation.z=a+Math.PI/2}
-  scene.add(mesh);
-
-  const baseSp=(isBoss?0.055:0.082+stage*0.01)*diffMult;
-  enemies.push({mesh,a,dist,sp:baseSp,gold:isGold,power:isPower,boss:isBoss,bHp:isBoss?4:1,hex,zig:!isBoss&&!isPower&&stage>=2&&Math.random()<.35,ph:Math.random()*6});
+  const isBoss=!isPower&&stage%5===0&&cleared>=target-3&&orbs.filter(x=>x.boss).length===0;
+  const zig=!isBoss&&!isPower&&stage>=2&&Math.random()<.38;
+  const sp=(isBoss?1.15:1.6+stage*.2)*diffMult;
+  orbs.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,a,sp,gold:isGold,power:isPower,c:isPower?"#22c55e":isGold?"#fbbf24":"#22d3ee",zig,boss:isBoss,bHp:isBoss?4:1,rad:isBoss?24:isPower?12:11,ph:Math.random()*6,trail:[]});
 }
-
 function normDiff(a,b){let d=(a-b+Math.PI*3)%(Math.PI*2)-Math.PI;return Math.abs(d)}
 
-function loop(t){
-  if(!running)return;
-  requestAnimationFrame(loop);
+function renderLoop(t){
+  requestAnimationFrame(renderLoop);
+  drawCommander();
 
-  coreMesh.rotation.y+=0.025;coreMesh.rotation.x+=0.01;
-  ringOuter.rotation.z+=0.02;ringInner.rotation.x+=0.025;
-  planetMesh.rotation.y+=0.003;
-  shieldGroup.rotation.y=-angle;
+  ctx.save();
+  if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85;if(shake<.5)shake=0}
 
-  const tAng=t*0.003;
-  turretMesh.position.set(Math.cos(tAng)*2.9,0.5,Math.sin(tAng)*2.9);
-  turretMesh.rotation.y+=0.08;
-  if(enemies.length>0){
+  // Deep Nebula Background
+  let bg=ctx.createRadialGradient(cx,cy,25,cx,cy,Math.max(W,H)*.85);
+  bg.addColorStop(0,"#1e1b4b");bg.addColorStop(.45,"#090d1f");bg.addColorStop(1,"#03050c");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+  // Perspective Grid Floor (2.5D Depth)
+  ctx.strokeStyle="rgba(56,189,248,0.08)";ctx.lineWidth=1;
+  for(let r=60;r<Math.max(W,H);r+=55){ctx.beginPath();ctx.ellipse(cx,cy,r,r*0.72,0,0,Math.PI*2);ctx.stroke()}
+
+  stars.forEach(s=>{s.a+=.02;ctx.globalAlpha=.25+Math.abs(Math.sin(s.a))*.65;ctx.fillStyle=s.c;ctx.fillRect(s.x,s.y,s.s,s.s)});
+  ctx.globalAlpha=1;
+
+  const rad=Math.max(52,Math.min(W,H)*.15+24);
+  const arcSpan=1.08+(arcLv-1)*.16;
+  if(!running)angle+=0.012;
+
+  // 3D-Styled Shadow & Dual Plasma Shields
+  ctx.lineWidth=14;ctx.lineCap="round";
+  ctx.strokeStyle="rgba(0,0,0,0.5)";
+  ctx.beginPath();ctx.arc(cx,cy+8,rad,angle-arcSpan,angle+arcSpan);ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy+8,rad,angle+Math.PI-arcSpan,angle+Math.PI+arcSpan);ctx.stroke();
+
+  ctx.shadowBlur=18;ctx.lineWidth=12;
+  ctx.shadowColor="#fbbf24";ctx.strokeStyle="#fbbf24";ctx.beginPath();ctx.arc(cx,cy,rad,angle-arcSpan,angle+arcSpan);ctx.stroke();
+  ctx.shadowColor="#22d3ee";ctx.strokeStyle="#22d3ee";ctx.beginPath();ctx.arc(cx,cy,rad,angle+Math.PI-arcSpan,angle+Math.PI+arcSpan);ctx.stroke();
+  ctx.shadowBlur=0;
+
+  // Detailed 3D-Shaded Solar Citadel Core
+  turbAngle+=.025;
+  const coreR=Math.max(24,rad-16);
+  const cGrad=ctx.createRadialGradient(cx-8,cy-8,4,cx,cy,coreR);
+  cGrad.addColorStop(0,"#38bdf8");cGrad.addColorStop(0.6,"#0f172a");cGrad.addColorStop(1,"#020617");
+  ctx.fillStyle=cGrad;ctx.beginPath();ctx.arc(cx,cy,coreR,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#38bdf8";ctx.lineWidth=2.5;ctx.stroke();
+
+  for(let k=0;k<4;k++){
+    let ta=turbAngle+k*Math.PI/2;
+    ctx.strokeStyle="rgba(251,191,36,.65)";ctx.lineWidth=3.5;ctx.beginPath();
+    ctx.moveTo(cx+Math.cos(ta)*6,cy+Math.sin(ta)*6);ctx.lineTo(cx+Math.cos(ta)*(coreR-4),cy+Math.sin(ta)*(coreR-4));ctx.stroke();
+  }
+  const innerR=Math.max(7,(coreR-8)*(hp/100));
+  ctx.fillStyle=charge>=100?"#fbbf24":"#38bdf8";ctx.beginPath();ctx.arc(cx,cy,innerR,0,Math.PI*2);ctx.fill();
+
+  // Orbiting Laser Satellite
+  const satX=cx+Math.cos(turbAngle*1.5)*(coreR+10),satY=cy+Math.sin(turbAngle*1.5)*(coreR+10);
+  ctx.fillStyle="#c084fc";ctx.beginPath();ctx.arc(satX,satY,5,0,Math.PI*2);ctx.fill();
+
+  if(!running){ctx.restore();return}
+
+  if(slowTimer>0){slowTimer--;if(slowTimer===0)sayAva("Chrono Slow ended. Stay sharp!")}
+  const timeScale=slowTimer>0?.48:1;
+  if(t-lastSpawn>Math.max(500,(1180-stage*75)/diffMult)){spawnOrb();lastSpawn=t}
+
+  if(orbs.length>0){
     turretTick++;
-    if(turretTick>=Math.max(28,82-turretLv*15)){
+    if(turretTick>=Math.max(28,82-turretLv*14)){
       turretTick=0;
-      let targetE=enemies.reduce((a,b)=>a.dist<b.dist?a:b);
-      let dir=new THREE.Vector3().subVectors(targetE.mesh.position,turretMesh.position).normalize();
-      let lMesh=new THREE.Mesh(new THREE.SphereGeometry(0.24,8,8),new THREE.MeshBasicMaterial({color:0xd8b4fe}));
-      lMesh.position.copy(turretMesh.position);
-      scene.add(lMesh);
-      lasers.push({mesh:lMesh,vel:dir.multiplyScalar(0.45),life:45});
+      let targetOrb=orbs.reduce((a,b)=>Math.hypot(a.x-cx,a.y-cy)<Math.hypot(b.x-cx,b.y-cy)?a:b);
+      let la=Math.atan2(targetOrb.y-satY,targetOrb.x-satX);
+      lasers.push({x:satX,y:satY,vx:Math.cos(la)*8.5,vy:Math.sin(la)*8.5});
       tone(920,"sine",.05,.04);
     }
   }
-
   for(let i=lasers.length-1;i>=0;i--){
-    let l=lasers[i];l.mesh.position.add(l.vel);l.life--;
-    if(l.life<=0){scene.remove(l.mesh);lasers.splice(i,1);continue}
-    for(let j=enemies.length-1;j>=0;j--){
-      let e=enemies[j];
-      if(l.mesh.position.distanceTo(e.mesh.position)<1.15){
-        scene.remove(l.mesh);lasers.splice(i,1);spawnExplosion(e.mesh.position,0xd8b4fe,6);
-        if(e.boss&&e.bHp>1){e.bHp--;break}
-        score+=15;coins+=5;cleared++;scene.remove(e.mesh);enemies.splice(j,1);updateHUD();checkWin();break;
+    let l=lasers[i];l.x+=l.vx;l.y+=l.vy;
+    ctx.strokeStyle="#d8b4fe";ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(l.x,l.y);ctx.lineTo(l.x-l.vx*1.8,l.y-l.vy*1.8);ctx.stroke();
+    if(l.x<0||l.x>W||l.y<0||l.y>H){lasers.splice(i,1);continue}
+    for(let j=orbs.length-1;j>=0;j--){
+      let o=orbs[j];
+      if(Math.hypot(l.x-o.x,l.y-o.y)<o.rad+7){
+        lasers.splice(i,1);boom(o.x,o.y,"#d8b4fe",6);
+        if(o.boss&&o.bHp>1){o.bHp--;break}
+        score+=15;coins+=5;cleared++;orbs.splice(j,1);updateHUD();checkWin();break;
       }
     }
   }
 
-  if(slowTimer>0){slowTimer--;if(slowTimer===0)updateHUD()}
-  const timeScale=slowTimer>0?0.48:1;
-  if(t-lastSpawn>Math.max(500,(1180-stage*75)/diffMult)){spawnEnemy();lastSpawn=t}
+  for(let i=orbs.length-1;i>=0;i--){
+    let o=orbs[i];o.ph+=.08;let curA=o.a+(o.zig?Math.sin(o.ph)*.24:0);
+    o.trail.push({x:o.x,y:o.y});if(o.trail.length>6)o.trail.shift();
+    o.x-=Math.cos(curA)*o.sp*timeScale;o.y-=Math.sin(curA)*o.sp*timeScale;
+    let dist=Math.hypot(o.x-cx,o.y-cy),incA=Math.atan2(o.y-cy,o.x-cx);
 
-  const spanHalf=(2.0+(arcLv-1)*0.25)/2+0.12;
-  for(let i=enemies.length-1;i>=0;i--){
-    let e=enemies[i];e.ph+=0.08;
-    if(e.zig)e.a+=Math.sin(e.ph)*0.015;
-    e.dist-=e.sp*timeScale;
-    e.mesh.position.set(Math.cos(e.a)*e.dist,0,Math.sin(e.a)*e.dist);
-    if(e.boss||e.power)e.mesh.rotation.y+=0.06;
+    o.trail.forEach((pt,idx)=>{ctx.globalAlpha=(idx/6)*.35;ctx.fillStyle=o.c;ctx.beginPath();ctx.arc(pt.x,pt.y,o.rad*(idx/6),0,Math.PI*2);ctx.fill()});
+    ctx.globalAlpha=1;
 
-    if(e.dist<=4.55&&e.dist>=3.85){
-      let hitGold=normDiff(e.a,angle)<spanHalf,hitCyan=normDiff(e.a,angle+Math.PI)<spanHalf;
-      if(e.power&&(hitGold||hitCyan)){
-        slowTimer=240;hp=Math.min(100,hp+15);coins+=15;spawnExplosion(e.mesh.position,0x22c55e,14);
-        tone(880,"triangle",.18);scene.remove(e.mesh);enemies.splice(i,1);updateHUD();continue;
+    ctx.save();ctx.translate(o.x,o.y);ctx.rotate(curA+Math.PI);
+    ctx.shadowBlur=14;ctx.shadowColor=o.c;ctx.fillStyle=o.c;
+    if(o.power){
+      ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(12,0);ctx.lineTo(0,12);ctx.lineTo(-12,0);ctx.closePath();ctx.fill();
+    }else{
+      ctx.beginPath();ctx.moveTo(o.rad+5,0);ctx.lineTo(-o.rad,-o.rad*.88);ctx.lineTo(-o.rad*.35,0);ctx.lineTo(-o.rad,o.rad*.88);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(2,0,3,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();ctx.shadowBlur=0;
+
+    if(dist<=rad+11&&dist>=rad-11){
+      let hitGold=normDiff(incA,angle)<arcSpan+.08,hitCyan=normDiff(incA,angle+Math.PI)<arcSpan+.08;
+      if(o.power&&(hitGold||hitCyan)){
+        slowTimer=240;hp=Math.min(100,hp+15);coins+=15;boom(o.x,o.y,"#22c55e",14);
+        addPopup(o.x,o.y,"SLOW-MO + SHIELD!","#22c55e");sayAva("Chrono Capsule absorbed! Enemy speed reduced!");
+        tone(880,"triangle",.18);orbs.splice(i,1);updateHUD();continue;
       }
-      if((e.gold&&hitGold)||(!e.gold&&hitCyan)){
+      if((o.gold&&hitGold)||(!o.gold&&hitCyan)){
         combo++;let mult=Math.min(5,1+Math.floor(combo/3));
-        if(e.boss&&e.bHp>1){e.bHp--;e.gold=!e.gold;e.hex=e.gold?0xfbbf24:0x22d3ee;e.mesh.material.color.setHex(e.hex);e.mesh.material.emissive.setHex(e.hex);e.dist+=3.5;shake=0.4;spawnExplosion(e.mesh.position,0xffffff,12);tone(420,"square",.12);continue}
-        score+=(e.boss?120:15)*mult;coins+=(e.boss?35:7)*mult;cleared++;charge=Math.min(100,charge+20);
-        shake=e.boss?0.7:0.2;spawnExplosion(e.mesh.position,e.hex,e.boss?22:10);tone(650+combo*15,"sine",.08);
-        scene.remove(e.mesh);enemies.splice(i,1);updateHUD();checkWin();continue;
+        if(combo===4)sayAva("COMBO x2! Keep up that rhythm, Pilot!");
+        if(o.boss&&o.bHp>1){o.bHp--;o.gold=!o.gold;o.c=o.gold?"#fbbf24":"#22d3ee";o.x+=Math.cos(curA)*90;o.y+=Math.sin(curA)*90;shake=8;boom(o.x,o.y,"#fff",14);addPopup(o.x,o.y,"ARMOR HIT!","#fff");tone(420,"square",.12);continue}
+        let earn=(o.boss?35:7)*mult;
+        score+=(o.boss?120:15)*mult;coins+=earn;cleared++;charge=Math.min(100,charge+20);
+        if(charge===100)sayAva("SOLAR NOVA AT 100%! Tap the button below!");
+        shake=o.boss?14:4;boom(o.x,o.y,o.c,o.boss?24:10);addPopup(o.x,o.y,"+$"+earn,o.c);tone(650+combo*15,"sine",.08);
+        orbs.splice(i,1);updateHUD();checkWin();continue;
       }
     }
-
-    if(e.dist<2.1){
-      combo=0;shake=0.65;hp=Math.max(0,hp-(e.boss?45:20));spawnExplosion(e.mesh.position,0xef4444,15);tone(130,"sawtooth",.22);
-      scene.remove(e.mesh);enemies.splice(i,1);updateHUD();
+    if(dist<rad-14){
+      combo=0;shake=13;hp=Math.max(0,hp-(o.boss?45:20));boom(o.x,o.y,"#ef4444",16);addPopup(o.x,o.y,"BREACH!","#ef4444");
+      sayAva("Hull breach! Rotate the matching color arc!","alert");
+      tone(130,"sawtooth",.22);orbs.splice(i,1);updateHUD();
       if(hp<=0){
         running=false;setGameplayState(false);if(bgmLoop){clearInterval(bgmLoop);bgmLoop=null}
         showAd("midgame",()=>{
-          document.getElementById("mBadge").textContent="3D ORBITAL DEFENSE | BEST: STAGE "+bestStage;
-          document.getElementById("mTitle").textContent="3D CORE BREACHED";
+          document.getElementById("mBadge").textContent="BEST RECORD: STAGE "+bestStage;
+          document.getElementById("mTitle").textContent="CITADEL BREACHED";
           document.getElementById("mDesc").textContent="Reached Stage "+stage+" | Score: "+score+" | Coins: $"+coins;
           const mb=document.getElementById("mainBtn");mb.textContent="PLAY AGAIN";mb.onclick=()=>startStage(1);
           const bb=document.getElementById("bonusBtn");bb.textContent="AD: REVIVE & +$100";bb.style.display="inline-block";
@@ -382,15 +402,11 @@ function loop(t){
     }
   }
 
-  for(let i=parts.length-1;i>=0;i--){
-    let p=parts[i];p.m.position.x+=p.vx;p.m.position.y+=p.vy;p.m.position.z+=p.vz;p.life-=0.04;
-    p.m.scale.setScalar(Math.max(0.01,p.life));
-    if(p.life<=0){scene.remove(p.m);parts.splice(i,1)}
-  }
-
-  if(shake>0){camera.position.x=(Math.random()-.5)*shake;shake*=0.85;if(shake<0.02){shake=0;camera.position.x=0}}
-  renderer.render(scene,camera);
+  for(let i=parts.length-1;i>=0;i--){let p=parts[i];p.x+=p.vx;p.y+=p.vy;p.l-=.04;if(p.l<=0){parts.splice(i,1);continue}ctx.globalAlpha=p.l;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,4,4);ctx.globalAlpha=1}
+  for(let i=popups.length-1;i>=0;i--){let u=popups[i];u.y-=.9;u.l-=.025;if(u.l<=0){popups.splice(i,1);continue}ctx.globalAlpha=u.l;ctx.fillStyle=u.col;ctx.font="900 13px sans-serif";ctx.textAlign="center";ctx.fillText(u.txt,u.x,u.y);ctx.globalAlpha=1}
+  ctx.restore();
 }
+requestAnimationFrame(renderLoop);
 </script>
 </body>
 </html>
