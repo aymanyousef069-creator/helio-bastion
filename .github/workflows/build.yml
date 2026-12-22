@@ -7,7 +7,8 @@ on:
 
 env:
   GM_GAME_ID: "w19smnr00sm626bosl1duve3duhwk1gt"
-  Y8_APP_ID: "YOUR_Y8_APP_ID"
+  Y8_GAME_ID: "306701"
+  Y8_APP_ID: "6b2a86feb7406731afd5db25"
 
 jobs:
   build-releases:
@@ -47,12 +48,16 @@ jobs:
               html_base = f.read()
 
           gm_id = os.environ.get("GM_GAME_ID", "w19smnr00sm626bosl1duve3duhwk1gt")
-          y8_id = os.environ.get("Y8_APP_ID", "YOUR_Y8_APP_ID")
+          y8_gid = os.environ.get("Y8_GAME_ID", "306701")
+          y8_aid = os.environ.get("Y8_APP_ID", "6b2a86feb7406731afd5db25")
 
           gm_src = "https://" + "api." + "gamemonetize." + "com/sdk.js"
-          y8_src = "https://" + "cdn." + "y8." + "com/api/sdk.js"
+          y8_src = "https://" + "cdn." + "y8." + "com/minimal-sdk/2-0/y8.min.js"
           gp_src = "https://" + "integration." + "gamepix." + "com/sdk/v3/gamepix.sdk.js"
           cg_src = "https://" + "sdk." + "crazygames." + "com/crazygames-sdk-v3.js"
+
+          y8_head = f'<script src="{y8_src}" async></script><script>let y8Sdk;window.addEventListener("y8sdk.ready",function(){{y8Sdk=y8.sdk();y8Sdk.init({{appId:"{y8_aid}",autologin:true}},{{gameId:"{y8_gid}",preloadAdBreaks:"on",sound:"on",onReady:()=>{{}}}});y8Sdk.onAuth(()=>{{}},{{once:true}});}});if(window.y8&&window.y8.emitReadyEvent)window.y8.emitReadyEvent();</script>'
+          y8_call = 'if(window.y8Sdk){y8Sdk.showAd({type:type==="rewarded"?"reward":"next",name:type==="rewarded"?"extra-life":"level-complete",beforeAd:()=>{adActive=true},afterAd:()=>{adActive=false},beforeReward:(showAdFn)=>showAdFn(),adDismissed:()=>done(),adViewed:()=>done(),adBreakDone:()=>done()}).catch(()=>done());return;}'
 
           variants = {
               "1_HelioBastion_Clean.zip": ("", ""),
@@ -60,10 +65,7 @@ jobs:
                   f'<script>window.SDK_OPTIONS={{gameId:"{gm_id}",onEvent:function(a){{if(a.name==="SDK_GAME_PAUSE")adActive=true;if(a.name==="SDK_GAME_START")adActive=false;}}}};</script><script src="{gm_src}"></script>',
                   'if(window.sdk&&sdk.showBanner){sdk.showBanner();done();return;}'
               ),
-              "3_HelioBastion_Y8.zip": (
-                  f'<script src="{y8_src}"></script><script>window.addEventListener("load",function(){{if(window.ID)ID.init({{appId:"{y8_id}"}});}});</script>',
-                  'if(window.ID&&ID.GameAPI){ID.GameAPI.Ads.show(()=>done());return;}'
-              ),
+              "3_HelioBastion_Y8.zip": (y8_head, y8_call),
               "4_HelioBastion_GamePix.zip": (
                   f'<script src="{gp_src}"></script><script>document.addEventListener("DOMContentLoaded",function(){{if(window.GamePix){{GamePix.on.pause=()=>{{adActive=true}};GamePix.on.resume=()=>{{adActive=false}};GamePix.loaded();}}}});</script>',
                   'if(window.GamePix){(type==="rewarded"?GamePix.rewardAd():GamePix.interstitialAd()).then(()=>done()).catch(()=>done());return;}'
