@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Helio Bastion: Polarity Guard</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23050811'/><circle cx='50' cy='50' r='36' fill='none' stroke='%23fbbf24' stroke-width='9' stroke-dasharray='56 56'/><circle cx='50' cy='50' r='36' fill='none' stroke='%2322d3ee' stroke-width='9' stroke-dasharray='56 56' stroke-dashoffset='56'/><circle cx='50' cy='50' r='18' fill='%2338bdf8'/><circle cx='50' cy='50' r='9' fill='%23ffffff'/></svg>">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
 body{background:#04060e;color:#fff;font-family:system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:none}
@@ -82,14 +81,15 @@ p{color:#cbd5e1;max-width:350px;line-height:1.5;margin-bottom:16px;font-size:14p
 
 <script>
 const canvas=document.getElementById("c"),ctx=canvas.getContext("2d");
-let W,H,cx,cy,angle=0,turbAngle=0,score=0,coins=0,hp=100,charge=0,stage=1,cleared=0,target=12,combo=0,shake=0,slowTimer=0,turretTick=0;
+let W=innerWidth||360,H=innerHeight||640,cx=W/2,cy=H/2,angle=0,turbAngle=0,score=0,coins=0,hp=100,charge=0,stage=1,cleared=0,target=12,combo=0,shake=0,slowTimer=0,turretTick=0,lastSpawn=0;
 let arcLv=1,turretLv=0,running=false,muted=false,adActive=false,orbs=[],lasers=[],parts=[],popups=[],stars=[],actx,bgmLoop,mode="start";
-let bestStage=Number(localStorage.getItem("hb_best")||1);
+let bestStage=1;
+try{bestStage=Number(localStorage.getItem("hb_best")||1)}catch(e){}
 document.getElementById("mBadge").textContent="BEST STAGE: "+bestStage;
 
 function resize(){
-  W=canvas.width=innerWidth;H=canvas.height=innerHeight;cx=W/2;cy=H/2;
-  stars=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2.2+.5,a:Math.random()*6,c:Math.random()<.3?"#38bdf8":Math.random()<.5?"#fbbf24":"#fff"}));
+  W=canvas.width=innerWidth||360;H=canvas.height=innerHeight||640;cx=W/2;cy=H/2;
+  stars=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2.2+.6,a:Math.random()*6,c:Math.random()<.3?"#38bdf8":Math.random()<.5?"#fbbf24":"#fff"}));
 }
 addEventListener("resize",resize);resize();
 
@@ -117,10 +117,13 @@ function addPopup(x,y,txt,col){popups.push({x,y,txt,col,l:1})}
 function boom(x,y,c,n=12){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*7.5,vy:(Math.random()-.5)*7.5,l:1,c})}
 
 function startStage(st){
-  stage=st;cleared=0;target=10+stage*4;orbs=[];lasers=[];parts=[];combo=0;slowTimer=0;
+  resize();
+  stage=st;cleared=0;target=10+stage*4;orbs=[];lasers=[];parts=[];combo=0;slowTimer=0;lastSpawn=0;
   if(st===1){score=0;coins=0;hp=100;charge=0;arcLv=1;turretLv=0}
   running=true;document.getElementById("menu").style.display="none";document.getElementById("shopMenu").style.display="none";document.getElementById("bonusBtn").style.display="none";
-  setGameplayState(true);startBGM();updateHUD();tone(520,"triangle",.15);requestAnimationFrame(loop);
+  setGameplayState(true);startBGM();updateHUD();tone(520,"triangle",.15);
+  spawnOrb();
+  requestAnimationFrame(loop);
 }
 function triggerRewardAd(){
   showAd("rewarded",()=>{
@@ -167,7 +170,7 @@ function buyUp(t){
 function checkWin(){
   if(cleared>=target&&running){
     running=false;mode="win";setGameplayState(false);if(bgmLoop){clearInterval(bgmLoop);bgmLoop=null}
-    if(stage+1>bestStage){bestStage=stage+1;localStorage.setItem("hb_best",bestStage)}
+    if(stage+1>bestStage){bestStage=stage+1;try{localStorage.setItem("hb_best",bestStage)}catch(e){}}
     tone(820,"triangle",.28);
     showAd("midgame",()=>{
       document.getElementById("sBadge").textContent="STAGE "+stage+" SECURED | SCORE: "+score;
@@ -177,7 +180,7 @@ function checkWin(){
   }
 }
 function spawnOrb(){
-  const a=Math.random()*Math.PI*2,r=Math.max(W,H)*.65,isGold=Math.random()<.5;
+  const a=Math.random()*Math.PI*2,r=Math.max(W,H)*.62,isGold=Math.random()<.5;
   const isPower=Math.random()<.09;
   const isBoss=!isPower&&stage%5===0&&cleared>=target-3&&orbs.filter(x=>x.boss).length===0;
   const zig=!isBoss&&!isPower&&stage>=2&&Math.random()<.38;
@@ -201,30 +204,28 @@ function loop(t){
   const interval=Math.max(460,1150-stage*75);
   if(t-lastSpawn>interval){spawnOrb();lastSpawn=t}
 
-  const rad=Math.min(W,H)*.14+26;
+  const rad=Math.max(48,Math.min(W,H)*.15+24);
   const arcSpan=1.08+(arcLv-1)*.16;
 
-  // Radar ring
-  ctx.strokeStyle="rgba(56,189,248,.12)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,rad+34,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle="rgba(56,189,248,.16)";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,rad+30,0,Math.PI*2);ctx.stroke();
 
-  // Dual Plasma Shields
-  ctx.shadowBlur=20;ctx.lineWidth=12;ctx.lineCap="round";
+  ctx.shadowBlur=18;ctx.lineWidth=11;ctx.lineCap="round";
   ctx.shadowColor="#fbbf24";ctx.strokeStyle="#fbbf24";ctx.beginPath();ctx.arc(cx,cy,rad,angle-arcSpan,angle+arcSpan);ctx.stroke();
   ctx.shadowColor="#22d3ee";ctx.strokeStyle="#22d3ee";ctx.beginPath();ctx.arc(cx,cy,rad,angle+Math.PI-arcSpan,angle+Math.PI+arcSpan);ctx.stroke();
   ctx.shadowBlur=0;
 
-  // Detailed Solar Station Core
   turbAngle+=.02;
-  ctx.fillStyle="#0f172a";ctx.beginPath();ctx.arc(cx,cy,rad-16,0,Math.PI*2);ctx.fill();
+  const coreR=Math.max(22,rad-16);
+  ctx.fillStyle="#0f172a";ctx.beginPath();ctx.arc(cx,cy,coreR,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle="#38bdf8";ctx.lineWidth=2;ctx.stroke();
   for(let k=0;k<4;k++){
     let ta=turbAngle+k*Math.PI/2;
-    ctx.strokeStyle="rgba(251,191,36,.45)";ctx.lineWidth=3;ctx.beginPath();
-    ctx.moveTo(cx+Math.cos(ta)*8,cy+Math.sin(ta)*8);ctx.lineTo(cx+Math.cos(ta)*(rad-20),cy+Math.sin(ta)*(rad-20));ctx.stroke();
+    ctx.strokeStyle="rgba(251,191,36,.5)";ctx.lineWidth=3;ctx.beginPath();
+    ctx.moveTo(cx+Math.cos(ta)*6,cy+Math.sin(ta)*6);ctx.lineTo(cx+Math.cos(ta)*(coreR-4),cy+Math.sin(ta)*(coreR-4));ctx.stroke();
   }
-  ctx.fillStyle=charge>=100?"#fbbf24":"#38bdf8";ctx.beginPath();ctx.arc(cx,cy,Math.max(8,(rad-24)*(hp/100)),0,Math.PI*2);ctx.fill();
+  const innerR=Math.max(6,(coreR-6)*(hp/100));
+  ctx.fillStyle=charge>=100?"#fbbf24":"#38bdf8";ctx.beginPath();ctx.arc(cx,cy,innerR,0,Math.PI*2);ctx.fill();
 
-  // Auto-Laser Turret
   if(turretLv>0&&orbs.length>0){
     turretTick++;
     if(turretTick>=Math.max(28,85-turretLv*14)){
@@ -249,18 +250,15 @@ function loop(t){
     }
   }
 
-  // Enemy Fighters & Power-ups
   for(let i=orbs.length-1;i>=0;i--){
     let o=orbs[i];o.ph+=.08;let curA=o.a+(o.zig?Math.sin(o.ph)*.24:0);
     o.trail.push({x:o.x,y:o.y});if(o.trail.length>6)o.trail.shift();
     o.x-=Math.cos(curA)*o.sp*timeScale;o.y-=Math.sin(curA)*o.sp*timeScale;
     let dist=Math.hypot(o.x-cx,o.y-cy),incA=Math.atan2(o.y-cy,o.x-cx);
 
-    // Motion Trail
     o.trail.forEach((pt,idx)=>{ctx.globalAlpha=(idx/6)*.35;ctx.fillStyle=o.c;ctx.beginPath();ctx.arc(pt.x,pt.y,o.rad*(idx/6),0,Math.PI*2);ctx.fill()});
     ctx.globalAlpha=1;
 
-    // Fighter Ship / Pod Visual
     ctx.save();ctx.translate(o.x,o.y);ctx.rotate(curA+Math.PI);
     ctx.shadowBlur=14;ctx.shadowColor=o.c;ctx.fillStyle=o.c;
     if(o.power){
