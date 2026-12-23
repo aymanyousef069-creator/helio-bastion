@@ -17,7 +17,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Generate Icon and Build All 5 ZIPs
+      - name: Generate Icon and Build All 6 ZIPs
         run: |
           pip install pillow
           python3 - << 'EOF'
@@ -55,9 +55,13 @@ jobs:
           y8_src = "https://" + "cdn." + "y8." + "com/minimal-sdk/2-0/y8.min.js"
           gp_src = "https://" + "integration." + "gamepix." + "com/sdk/v3/gamepix.sdk.js"
           cg_src = "https://" + "sdk." + "crazygames." + "com/crazygames-sdk-v3.js"
+          pg_src = "https://" + "bridge." + "playgama." + "com/v2/stable/playgama-bridge.js"
 
           y8_head = f'<script src="{y8_src}" async></script><script>let y8Sdk;window.addEventListener("y8sdk.ready",function(){{y8Sdk=y8.sdk();y8Sdk.init({{appId:"{y8_aid}",autologin:true}},{{gameId:"{y8_gid}",preloadAdBreaks:"on",sound:"on",onReady:()=>{{}}}});y8Sdk.onAuth(()=>{{}},{{once:true}});}});if(window.y8&&window.y8.emitReadyEvent)window.y8.emitReadyEvent();</script>'
           y8_call = 'if(window.y8Sdk){y8Sdk.showAd({type:type==="rewarded"?"reward":"next",name:type==="rewarded"?"extra-life":"level-complete",beforeAd:()=>{adActive=true},afterAd:()=>{adActive=false},beforeReward:(showAdFn)=>showAdFn(),adDismissed:()=>done(),adViewed:()=>done(),adBreakDone:()=>done()}).catch(()=>done());return;}'
+
+          pg_head = f'<script src="{pg_src}"></script><script>window.addEventListener("load",function(){{if(window.bridge){{bridge.initialize().then(()=>{{bridge.platform.sendMessage("game_ready");}}).catch(()=>{{}});}}}});</script>'
+          pg_call = 'if(window.bridge&&bridge.advertisement){if(type==="rewarded"){bridge.advertisement.showRewarded().then(()=>done()).catch(()=>done());}else{bridge.advertisement.showInterstitial().then(()=>done()).catch(()=>done());}return;}'
 
           variants = {
               "1_HelioBastion_Clean.zip": ("", ""),
@@ -73,7 +77,8 @@ jobs:
               "5_HelioBastion_CrazyGames.zip": (
                   f'<script src="{cg_src}"></script><script>window.addEventListener("load",async()=>{{try{{if(window.CrazyGames)await CrazyGames.SDK.init();}}catch(e){{}}}});</script>',
                   'if(window.CrazyGames&&CrazyGames.SDK&&CrazyGames.SDK.ad){CrazyGames.SDK.ad.requestAd(type==="rewarded"?"rewarded":"midgame",{adStarted:()=>{adActive=true},adFinished:()=>done(),adError:()=>done()});return;}'
-              )
+              ),
+              "6_HelioBastion_Playgama.zip": (pg_head, pg_call)
           }
 
           os.makedirs("dist", exist_ok=True)
@@ -81,9 +86,11 @@ jobs:
               out_html = html_base.replace("<!-- AD_HEAD_TAG -->", head_code).replace("/* AD_CALL_TAG */", call_code)
               with zipfile.ZipFile(f"dist/{zip_name}", "w", zipfile.ZIP_DEFLATED) as zf:
                   zf.writestr("index.html", out_html)
+                  if "Playgama" in zip_name:
+                      zf.writestr("playgama-bridge-config.json", '{"platforms":{}}')
           EOF
 
-      - name: Upload Icon & All 5 ZIPs
+      - name: Upload Icon & All 6 ZIPs
         uses: actions/upload-artifact@v4
         with:
           name: HelioBastion_Release_Pack
